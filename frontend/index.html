@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Budget & Salary Tracker | FinTech Pro</title>
+  <title>Budget Tracker | Tarsi Cloud Minimalist FinTech</title>
 
   <!-- Auto-healing listener for stale Vite bundle hashes -->
   <script>
@@ -22,22 +22,46 @@
     }, true);
   </script>
   
-  <!-- Google Fonts: Inter -->
+  <!-- Tarsi Google Fonts: Nunito & Plus Jakarta Sans (Rounded Modern Geometry) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- PWA Manifest & App Icons -->
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/jpeg" href="/app_logo.jpg" />
   <link rel="apple-touch-icon" href="/app_logo.jpg" />
-  <meta name="theme-color" content="#090d16" />
-  <meta name="description" content="Minimalist FinTech salary cut-off and daily budget tracker. Works 100% offline." />
+  <meta name="theme-color" content="#f8faf9" />
+  <meta name="description" content="Organic modern FinTech budget and cut-off salary tracker inspired by Tarsi Cloud." />
 
   <style>
     :root {
-      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
+      --font-rounded: 'Nunito', ui-rounded, 'SF Pro Rounded', -apple-system-rounded, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-display: 'Plus Jakarta Sans', var(--font-rounded);
+      
+      /* Tarsi Cloud Palette Tokens */
+      --bg: #f8faf9;
+      --card: #ffffff;
+      --primary: #508a59;
+      --primary-soft: rgba(80, 138, 89, 0.10);
+      --primary-hover: #43754b;
+      --dark-cta: #0b0f0e;
+      --dark-cta-hover: #1c2624;
+      
+      --text: #111827;
+      --text-secondary: #6b7280;
+      --text-muted: #9ca3af;
+      --border-subtle: rgba(17, 24, 39, 0.08);
+      --divider: rgba(17, 24, 39, 0.06);
+
+      --radius-card: 28px;
+      --radius-btn: 16px;
+      --radius-input: 14px;
+      --radius-pill: 999px;
+
+      --shadow-card: 0 18px 40px -24px rgba(17, 24, 39, 0.22);
+      --shadow-soft: 0 10px 24px -18px rgba(17, 24, 39, 0.28);
+      --shadow-float: 0 20px 45px -15px rgba(80, 138, 89, 0.35);
     }
 
     * {
@@ -51,68 +75,83 @@
       height: 100%;
       margin: 0;
       padding: 0;
-      background-color: #090d16;
-      font-family: var(--font-sans);
+      background-color: var(--bg);
+      font-family: var(--font-rounded);
       overflow-x: hidden;
       scroll-behavior: smooth;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Minimalist FinTech Scrollbars */
+    /* Minimalist Tarsi Scrollbars */
     ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
+      width: 6px;
+      height: 6px;
     }
     ::-webkit-scrollbar-track {
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: #1e293b;
+      background: rgba(17, 24, 39, 0.15);
       border-radius: 99px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #334155;
+      background: rgba(17, 24, 39, 0.28);
     }
 
     /* Global Input & Date Picker Styles */
     input, textarea, select {
       outline: none !important;
+      font-family: var(--font-rounded);
       transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
     }
 
-    /* Modern FinTech Date Input Styling */
+    /* Modern Tarsi Squircle Date Input */
     .modern-date-input {
-      font-family: var(--font-sans);
-      border-radius: 10px;
+      font-family: var(--font-rounded);
+      border-radius: var(--radius-input);
       padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      height: 44px;
+      font-size: 13.5px;
+      font-weight: 700;
+      height: 46px;
       box-sizing: border-box;
       cursor: pointer;
       width: 100%;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background-color: #101726;
-      color: #f8fafc;
-    }
-
-    /* Light Theme Overrides */
-    .light-theme-picker {
-      background-color: #ffffff !important;
-      color: #0f172a !important;
-      border-color: #e2e8f0 !important;
-    }
-
-    .light-theme-picker:focus {
-      border-color: #10b981 !important;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+      border: 1.5px solid var(--border-subtle);
+      background-color: #ffffff;
+      color: var(--text);
     }
 
     .modern-date-input:focus {
-      border-color: #10b981 !important;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2) !important;
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 3px rgba(80, 138, 89, 0.18) !important;
     }
 
-    /* Style resets for native date pickers */
+    /* Light Theme Date Picker */
+    .light-theme-picker {
+      background-color: #ffffff !important;
+      color: var(--text) !important;
+      border-color: rgba(17, 24, 39, 0.1) !important;
+    }
+
+    .light-theme-picker:focus {
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 3px rgba(80, 138, 89, 0.16) !important;
+    }
+
+    /* Dark Mode Theme Date Picker */
+    .dark-theme-picker {
+      background-color: #151d1a !important;
+      color: #f9fafb !important;
+      border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    .dark-theme-picker:focus {
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 3px rgba(80, 138, 89, 0.25) !important;
+    }
+
+    /* Native date pickers reset */
     input[type="date"] {
       -webkit-appearance: none;
       -moz-appearance: none;
@@ -124,24 +163,94 @@
       transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1) !important;
     }
 
-    /* FinTech Monospace Currency Utility */
+    /* Tabular Nums Utility for Currency and Metrics */
     .fintech-mono {
-      font-family: var(--font-mono), monospace !important;
+      font-family: var(--font-rounded) !important;
+      font-variant-numeric: tabular-nums !important;
       font-feature-settings: "tnum" on, "lnum" on !important;
+    }
+
+    /* ==========================================================================
+       Tarsi Desktop Shell & Responsive Multi-Column Grid System
+       ========================================================================== */
+    .tarsi-app-layout {
+      display: flex;
+      width: 100%;
+      max-width: 100vw;
+      min-height: 100vh;
+      background-color: inherit;
+      overflow-x: hidden;
+    }
+    .tarsi-main-viewport {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    /* Desktop Left Navigation Rail (Hidden on mobile) */
+    .tarsi-desktop-sidebar {
+      display: none;
+    }
+
+    @media (min-width: 960px) {
+      .tarsi-desktop-sidebar {
+        display: flex;
+        flex-direction: column;
+        width: 250px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        padding: 24px 18px;
+        border-right: 1px solid var(--divider);
+        background-color: inherit;
+        z-index: 100;
+        box-sizing: border-box;
+      }
+      .tarsi-main-viewport {
+        flex: 1;
+        min-width: 0;
+        width: 100%;
+      }
+    }
+
+    
+    /* Hide desktop-only elements on mobile */
+    .desktop-only {
+      display: none !important;
+    }
+    
+    /* Hide mobile-only elements on desktop (>= 960px) */
+    @media (min-width: 960px) {
+      .mobile-only {
+        display: none !important;
+      }
+      .desktop-only {
+        display: flex !important;
+      }
+      .tarsi-bottom-nav {
+        display: none !important;
+      }
+      .tarsi-desktop-sidebar {
+        height: 100vh !important;
+        overflow-y: auto !important;
+      }
     }
 
     /* Responsive Grid Layout */
     .responsive-row {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
       width: 100%;
     }
 
     .responsive-col {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
       flex: 1;
       width: 100%;
       min-width: 0;
@@ -156,10 +265,10 @@
       .responsive-row {
         flex-direction: row !important;
         align-items: flex-start !important;
-        gap: 20px !important;
+        gap: 22px !important;
       }
       .responsive-col {
-        gap: 20px !important;
+        gap: 22px !important;
       }
     }
 
@@ -176,21 +285,22 @@
       display: none;
     }
 
-    /* RADIX UI DIALOG STYLES & ANIMATIONS */
-    /* RADIX UI DIALOG STYLES & OPEN/CLOSE ANIMATIONS */
+    /* ==========================================================================
+       RADIX UI DIALOG STYLES & TARSI SQUIRCLE ANIMATIONS
+       ========================================================================== */
     .radix-dialog-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(9, 13, 22, 0.85);
+      background: rgba(17, 24, 39, 0.4);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       z-index: 9990;
     }
     .radix-dialog-overlay[data-state="open"] {
-      animation: radixOverlayShow 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: radixOverlayShow 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     .radix-dialog-overlay[data-state="closed"] {
-      animation: radixOverlayHide 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: radixOverlayHide 170ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .radix-dialog-content {
@@ -200,30 +310,32 @@
       transform: translate(-50%, -50%);
       width: calc(100% - 32px);
       max-width: 540px;
-      max-height: calc(100dvh - 32px);
+      max-height: calc(100dvh - 36px);
       overflow-y: auto;
-      background-color: #101726;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 20px;
-      padding: 22px;
+      background-color: #ffffff;
+      border: 0;
+      border-radius: var(--radius-card);
+      padding: 26px;
       z-index: 9991;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 35px rgba(16, 185, 129, 0.08);
+      box-shadow: 0 24px 80px rgba(17, 24, 39, 0.18), 0 0 35px rgba(80, 138, 89, 0.08);
       display: flex;
       flex-direction: column;
-      gap: 15px;
+      gap: 16px;
       box-sizing: border-box;
+      font-family: var(--font-rounded);
     }
     .radix-dialog-content[data-state="open"] {
-      animation: radixContentShow 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: radixContentShow 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     .radix-dialog-content[data-state="closed"] {
-      animation: radixContentHide 190ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: radixContentHide 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    .radix-dialog-content.light-mode-dialog {
-      background-color: #ffffff;
-      border-color: #e2e8f0;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.2), 0 0 35px rgba(16, 185, 129, 0.05);
+    .radix-dialog-content.dark-mode-dialog {
+      background-color: #141a18;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 35px rgba(80, 138, 89, 0.1);
+      color: #f9fafb;
     }
 
     .radix-confirm-content {
@@ -236,13 +348,13 @@
       .radix-dialog-content {
         width: calc(100% - 24px) !important;
         max-height: calc(100dvh - 24px) !important;
-        padding: 16px 14px !important;
-        border-radius: 16px !important;
+        padding: 18px 16px !important;
+        border-radius: 20px !important;
         gap: 12px !important;
       }
       .modern-date-input {
-        font-size: 12px !important;
-        padding: 8px 10px !important;
+        font-size: 12.5px !important;
+        padding: 8px 12px !important;
       }
     }
 
@@ -259,7 +371,7 @@
     @keyframes radixContentShow {
       from {
         opacity: 0;
-        transform: translate(-50%, -46%) scale(0.92);
+        transform: translate(-50%, -46%) scale(0.94);
       }
       to {
         opacity: 1;
@@ -274,11 +386,11 @@
       }
       to {
         opacity: 0;
-        transform: translate(-50%, -48%) scale(0.93);
+        transform: translate(-50%, -48%) scale(0.95);
       }
     }
 
-    /* CARD OPEN & SWITCH ANIMATIONS */
+    /* Tarsi Organic Card Slide/Blur Animations */
     .animate-card-enter {
       animation: cardSlideUp 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
     }
@@ -291,15 +403,17 @@
     @keyframes cardSlideUp {
       from {
         opacity: 0;
-        transform: translateY(16px);
+        transform: translateY(14px);
+        filter: blur(4px);
       }
       to {
         opacity: 1;
         transform: translateY(0);
+        filter: blur(0);
       }
     }
 
-    /* TOAST OPEN & CLOSE ANIMATIONS */
+    /* TOAST ANIMATIONS */
     .animate-toast {
       animation: toastIn 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
@@ -329,37 +443,21 @@
       }
     }
 
-    /* LIST ITEM OPEN / STAGGER ANIMATIONS */
-    .animate-row-enter {
-      animation: rowSlideIn 260ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    }
-
-    @keyframes rowSlideIn {
-      from {
-        opacity: 0;
-        transform: translateX(-10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateX(0);
-      }
-    }
-
     /* TACTILE TAP & HOVER MICRO-ANIMATIONS */
     .tap-scale {
       transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease !important;
       cursor: pointer;
     }
     .tap-scale:hover {
-      transform: translateY(-1px);
+      transform: translateY(-1.5px);
     }
     .tap-scale:active {
-      transform: scale(0.95) !important;
+      transform: scale(0.96) !important;
     }
 
-    /* FLOATING ACTION BUTTON PULSE ANIMATION */
+    /* FLOATING ACTION BUTTON PULSE */
     .fab-pulse {
-      animation: fabFloat 3s ease-in-out infinite alternate;
+      animation: fabFloat 3.2s ease-in-out infinite alternate;
     }
     @keyframes fabFloat {
       0% {
@@ -374,7 +472,9 @@
       animation: none;
     }
 
-    /* Print Styles for Clean Professional PDF Report Export */
+    /* ==========================================================================
+       Print Styles for Clean Professional PDF Report Export
+       ========================================================================== */
     @media print {
       @page {
         margin: 10mm 14mm;
@@ -385,12 +485,11 @@
       }
       body {
         background: #ffffff !important;
-        color: #0f172a !important;
+        color: #111827 !important;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      /* Hide regular screen dashboard during print */
       #root,
       .no-print,
       .no-print *,
@@ -406,7 +505,6 @@
         padding: 0 !important;
         margin: 0 !important;
       }
-      /* Clean Document Printable Report Container */
       .printable-payslip {
         display: block !important;
         visibility: visible !important;
@@ -422,7 +520,7 @@
         padding: 0 !important;
         margin: 0 !important;
         background: #ffffff !important;
-        color: #0f172a !important;
+        color: #111827 !important;
         transform: none !important;
       }
       .printable-payslip * {
@@ -435,12 +533,12 @@
         font-size: 10pt !important;
       }
       .report-table th, .report-table td {
-        border: 1px solid #cbd5e1 !important;
+        border: 1px solid #e5e7eb !important;
         padding: 6px 10px !important;
       }
       .report-table th {
-        background-color: #f1f5f9 !important;
-        color: #0f172a !important;
+        background-color: #f8faf9 !important;
+        color: #111827 !important;
         font-weight: 700 !important;
       }
       .fintech-mono {

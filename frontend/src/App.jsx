@@ -227,7 +227,7 @@ const EXPENSE_CATEGORIES = [
   { id: 'food', label: 'Food / Meals', icon: '🍔', prefix: 'Meal: ', color: '#f59e0b' },
   { id: 'transport', label: 'Transport', icon: '🚗', prefix: 'Fare / Gas: ', color: '#3b82f6' },
   { id: 'bills', label: 'Bills', icon: '⚡', prefix: 'Bill: ', color: '#8b5cf6' },
-  { id: 'groceries', label: 'Groceries', icon: '🛒', prefix: 'Groceries: ', color: '#10b981' },
+  { id: 'groceries', label: 'Groceries', icon: '🛒', prefix: 'Groceries: ', color: '#508a59' },
   { id: 'snacks', label: 'Coffee / Snacks', icon: '☕', prefix: 'Coffee: ', color: '#ec4899' },
   { id: 'health', label: 'Health', icon: '💊', prefix: 'Medicine: ', color: '#06b6d4' },
   { id: 'misc', label: 'Shopping', icon: '🛍️', prefix: 'Purchase: ', color: '#94a3b8' },
@@ -388,8 +388,16 @@ export default function App() {
   const [editDate, setEditDate] = useState(getTodayString());
   const [editCategory, setEditCategory] = useState('misc');
   
-  const [isDark, setIsDark] = useState(true);
+  const [isDark, setIsDark] = useState(false);
   const fileInputRef = useRef(null);
+
+  // Track viewport width for responsive layout switching
+  const [isDesktop, setIsDesktop] = useState(typeof window !== 'undefined' ? window.innerWidth >= 960 : true);
+  useEffect(() => {
+    const handleResize = () => setIsDesktop(window.innerWidth >= 960);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const showToast = (message, type = 'success', duration = 3200) => {
     if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
@@ -1124,9 +1132,9 @@ export default function App() {
     : debts;
 
   const theme = isDark ? darkTheme : lightTheme;
-  const dateInputClassName = isDark ? "modern-date-input" : "modern-date-input light-theme-picker";
-  const iconColor = isDark ? "#f8fafc" : "#0f172a";
-  const mutedIconColor = isDark ? "#94a3b8" : "#64748b";
+  const dateInputClassName = isDark ? "modern-date-input dark-theme-picker" : "modern-date-input light-theme-picker";
+  const iconColor = isDark ? "#f9fafb" : "#111827";
+  const mutedIconColor = isDark ? "#9ca3af" : "#6b7280";
 
   // Analytics Filtered Expenses
   const currentMonthPrefix = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}`;
@@ -1306,129 +1314,308 @@ export default function App() {
         <PlusIcon size={24} color="#ffffff" />
       </TouchableOpacity>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      {/* Hidden File Input for JSON Backup Import */}
+      <input
+        type="file"
+        ref={fileInputRef}
+        accept=".json"
+        style={{ display: 'none' }}
+        onChange={handleImportJSON}
+      />
+
+      <div className="tarsi-app-layout">
         
-        {/* Minimalist FinTech Top Navigation Bar */}
-        <View style={styles.topHeader}>
-          <View style={styles.brandRow}>
-            <View style={styles.brandLogoBox}>
-              <WalletIcon size={20} color="#10b981" />
-            </View>
-            <View>
-              <View style={styles.brandTitleRow}>
-                <Text style={[styles.mainTitle, theme.text]}>Budget</Text>
-                <Text style={[styles.mainTitleAccent]}>Pro</Text>
-              </View>
-              <Text style={[styles.mainSubtitle, theme.subtext]}>
-                {parseFloat(monthlySalary) > 0 ? `${formatPeso(parseFloat(monthlySalary))} /mo Net Salary` : 'FinTech Budget & Cut-off Tracker'}
-              </Text>
-            </View>
-          </View>
+        {/* DESKTOP SIDEBAR (Tarsi Web App Rail) */}
+        {isDesktop && (
+        <aside className="tarsi-desktop-sidebar">
+          {/* Brand Header */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 28, paddingLeft: 4, paddingRight: 4 }}>
+            <div style={{
+              width: 38,
+              height: 38,
+              borderRadius: 12,
+              backgroundColor: 'rgba(80, 138, 89, 0.12)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0
+            }}>
+              <WalletIcon size={20} color="#508a59" />
+            </div>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 2 }}>
+                <span style={{ fontSize: 18, fontWeight: 900, color: isDark ? '#f9fafb' : '#111827', letterSpacing: -0.5 }}>Budget</span>
+                <span style={{ fontSize: 18, fontWeight: 900, color: '#508a59', letterSpacing: -0.5 }}>Pro</span>
+              </div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: isDark ? '#9ca3af' : '#6b7280' }}>
+                Tarsi FinTech Suite
+              </div>
+            </div>
+          </div>
 
-          <View style={styles.topRightControls}>
-            {/* Hidden File Input for JSON Backup Import */}
-            <input
-              type="file"
-              ref={fileInputRef}
-              accept=".json"
-              style={{ display: 'none' }}
-              onChange={handleImportJSON}
-            />
-            <TouchableOpacity
-              style={[styles.themePill, theme.card]}
-              onPress={handleExportJSON}
-              activeOpacity={0.7}
+          {/* Primary Quick Add CTA Button */}
+          <button
+            className="tap-scale"
+            onClick={() => {
+              if (activeTab === 'DEBTS') {
+                handleOpenAddDebt();
+              } else {
+                setExpenseDate(selectedDate);
+                setShowAddModal(true);
+              }
+            }}
+            style={{
+              width: '100%',
+              height: 46,
+              borderRadius: 14,
+              backgroundColor: isDark ? '#508a59' : '#0b0f0e',
+              color: '#ffffff',
+              border: isDark ? 'none' : 'none',
+              fontWeight: 800,
+              fontSize: 13.5,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              cursor: 'pointer',
+              marginBottom: 20,
+              boxShadow: '0 8px 20px -6px rgba(11, 15, 14, 0.4)'
+            }}
+          >
+            <PlusIcon size={18} color="#ffffff" />
+            <span>{activeTab === 'DEBTS' ? 'Add Debt' : 'Add Expense'}</span>
+          </button>
+
+          {/* Navigation Items */}
+          <nav style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
+            {[
+              { id: 'ALL', label: 'Overview', icon: WalletIcon },
+              { id: 'DAILY', label: 'Daily Budget', icon: ChartIcon },
+              { id: 'SALARY', label: 'Cut-off Pay', icon: BriefcaseIcon },
+              { id: 'CALENDAR', label: 'Calendar', icon: CalendarIcon },
+              { id: 'EXPENSES', label: 'Expenses', icon: ReceiptIcon },
+              { id: 'DEBTS', label: `Debts & Loans${activeDebts.length > 0 ? ` (${activeDebts.length})` : ''}`, icon: CreditCardIcon }
+            ].map((tab) => {
+              const TabIcon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className="tap-scale"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: '11px 14px',
+                    borderRadius: 14,
+                    border: 'none',
+                    backgroundColor: isActive ? 'rgba(80, 138, 89, 0.12)' : 'transparent',
+                    color: isActive ? '#508a59' : (isDark ? '#9ca3af' : '#6b7280'),
+                    fontWeight: isActive ? 800 : 700,
+                    fontSize: 13.5,
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    transition: 'all 0.15s ease'
+                  }}
+                >
+                  <TabIcon size={18} color={isActive ? '#508a59' : (isDark ? '#9ca3af' : '#6b7280')} />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Sidebar Footer Controls */}
+          <div style={{
+            paddingTop: 16,
+            borderTop: '1px solid ' + (isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(17, 24, 39, 0.06)'),
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8
+          }}>
+            <button
+              onClick={handleExportJSON}
               title="Download JSON Backup"
+              className="tap-scale"
+              style={{
+                flex: 1,
+                height: 38,
+                borderRadius: 12,
+                border: '1px solid ' + (isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(17, 24, 39, 0.08)'),
+                backgroundColor: isDark ? '#19221f' : '#ffffff',
+                color: '#508a59',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer'
+              }}
             >
-              <DownloadIcon size={15} color="#10b981" />
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.themePill, theme.card]}
-              onPress={() => fileInputRef.current?.click()}
-              activeOpacity={0.7}
+              <DownloadIcon size={16} color="#508a59" />
+            </button>
+            <button
+              onClick={() => fileInputRef.current?.click()}
               title="Restore from JSON Backup"
+              className="tap-scale"
+              style={{
+                flex: 1,
+                height: 38,
+                borderRadius: 12,
+                border: '1px solid ' + (isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(17, 24, 39, 0.08)'),
+                backgroundColor: isDark ? '#19221f' : '#ffffff',
+                color: '#3b82f6',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer'
+              }}
             >
-              <UploadIcon size={15} color="#3b82f6" />
-            </TouchableOpacity>
-            <TouchableOpacity className="tap-scale" style={[styles.themePill, theme.card]} onPress={toggleTheme} activeOpacity={0.7} title="Toggle Theme">
-              {isDark ? <SunIcon size={16} color="#f59e0b" /> : <MoonIcon size={16} color="#10b981" />}
-            </TouchableOpacity>
+              <UploadIcon size={16} color="#3b82f6" />
+            </button>
+            <button
+              onClick={toggleTheme}
+              title="Toggle Theme"
+              className="tap-scale"
+              style={{
+                flex: 1,
+                height: 38,
+                borderRadius: 12,
+                border: '1px solid ' + (isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(17, 24, 39, 0.08)'),
+                backgroundColor: isDark ? '#19221f' : '#ffffff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer'
+              }}
+            >
+              {isDark ? <SunIcon size={16} color="#f59e0b" /> : <MoonIcon size={16} color="#508a59" />}
+            </button>
+          </div>
+        </aside>
+        )}
+
+        {/* MAIN VIEWPORT CONTAINER */}
+        <div className="tarsi-main-viewport">
+          <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        
+        {/* Minimalist FinTech Top Navigation Bar (Mobile Only) */}
+        {!isDesktop && (
+          <View style={styles.topHeader}>
+            <View style={styles.brandRow}>
+              <View style={styles.brandLogoBox}>
+                <WalletIcon size={20} color="#508a59" />
+              </View>
+              <View>
+                <View style={styles.brandTitleRow}>
+                  <Text style={[styles.mainTitle, theme.text]}>Budget</Text>
+                  <Text style={[styles.mainTitleAccent]}>Pro</Text>
+                </View>
+                <Text style={[styles.mainSubtitle, theme.subtext]}>
+                  {parseFloat(monthlySalary) > 0 ? `${formatPeso(parseFloat(monthlySalary))} /mo Net Salary` : 'FinTech Budget & Cut-off Tracker'}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.topRightControls}>
+              <TouchableOpacity
+                style={[styles.themePill, theme.card]}
+                onPress={handleExportJSON}
+                activeOpacity={0.7}
+                title="Download JSON Backup"
+              >
+                <DownloadIcon size={15} color="#508a59" />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.themePill, theme.card]}
+                onPress={() => fileInputRef.current?.click()}
+                activeOpacity={0.7}
+                title="Restore from JSON Backup"
+              >
+                <UploadIcon size={15} color="#3b82f6" />
+              </TouchableOpacity>
+              <TouchableOpacity className="tap-scale" style={[styles.themePill, theme.card]} onPress={toggleTheme} activeOpacity={0.7} title="Toggle Theme">
+                {isDark ? <SunIcon size={16} color="#f59e0b" /> : <MoonIcon size={16} color="#508a59" />}
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
+        )}
 
-        {/* Linear FinTech Segmented Navigation Tabs (Smooth Horizontal Scroll on Mobile) */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[styles.segmentedTabBar, theme.segmentBg]}
-          style={styles.tabScrollWrapper}
-        >
-          <TouchableOpacity
-            className="tap-scale"
-            style={[styles.segmentTab, activeTab === 'ALL' && styles.segmentTabActive]}
-            onPress={() => setActiveTab('ALL')}
-            activeOpacity={0.8}
+        {/* Linear FinTech Segmented Navigation Tabs (Mobile Only) */}
+        {!isDesktop && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={[styles.segmentedTabBar, theme.segmentBg]}
+            style={styles.tabScrollWrapper}
           >
-            <Text style={[styles.segmentTabText, activeTab === 'ALL' ? styles.segmentTabTextActive : theme.subtext]}>
-              Overview
-            </Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              className="tap-scale"
+              style={[styles.segmentTab, activeTab === 'ALL' && styles.segmentTabActive]}
+              onPress={() => setActiveTab('ALL')}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.segmentTabText, activeTab === 'ALL' ? styles.segmentTabTextActive : theme.subtext]}>
+                Overview
+              </Text>
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            className="tap-scale"
-            style={[styles.segmentTab, activeTab === 'DAILY' && styles.segmentTabActive]}
-            onPress={() => setActiveTab('DAILY')}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.segmentTabText, activeTab === 'DAILY' ? styles.segmentTabTextActive : theme.subtext]}>
-              Daily Budget
-            </Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              className="tap-scale"
+              style={[styles.segmentTab, activeTab === 'DAILY' && styles.segmentTabActive]}
+              onPress={() => setActiveTab('DAILY')}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.segmentTabText, activeTab === 'DAILY' ? styles.segmentTabTextActive : theme.subtext]}>
+                Daily Budget
+              </Text>
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            className="tap-scale"
-            style={[styles.segmentTab, activeTab === 'SALARY' && styles.segmentTabActive]}
-            onPress={() => setActiveTab('SALARY')}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.segmentTabText, activeTab === 'SALARY' ? styles.segmentTabTextActive : theme.subtext]}>
-              Cut-off Pay
-            </Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              className="tap-scale"
+              style={[styles.segmentTab, activeTab === 'SALARY' && styles.segmentTabActive]}
+              onPress={() => setActiveTab('SALARY')}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.segmentTabText, activeTab === 'SALARY' ? styles.segmentTabTextActive : theme.subtext]}>
+                Cut-off Pay
+              </Text>
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            className="tap-scale"
-            style={[styles.segmentTab, activeTab === 'CALENDAR' && styles.segmentTabActive]}
-            onPress={() => setActiveTab('CALENDAR')}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.segmentTabText, activeTab === 'CALENDAR' ? styles.segmentTabTextActive : theme.subtext]}>
-              Calendar
-            </Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              className="tap-scale"
+              style={[styles.segmentTab, activeTab === 'CALENDAR' && styles.segmentTabActive]}
+              onPress={() => setActiveTab('CALENDAR')}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.segmentTabText, activeTab === 'CALENDAR' ? styles.segmentTabTextActive : theme.subtext]}>
+                Calendar
+              </Text>
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            className="tap-scale"
-            style={[styles.segmentTab, activeTab === 'EXPENSES' && styles.segmentTabActive]}
-            onPress={() => setActiveTab('EXPENSES')}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.segmentTabText, activeTab === 'EXPENSES' ? styles.segmentTabTextActive : theme.subtext]}>
-              Expenses
-            </Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              className="tap-scale"
+              style={[styles.segmentTab, activeTab === 'EXPENSES' && styles.segmentTabActive]}
+              onPress={() => setActiveTab('EXPENSES')}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.segmentTabText, activeTab === 'EXPENSES' ? styles.segmentTabTextActive : theme.subtext]}>
+                Expenses
+              </Text>
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            className="tap-scale"
-            style={[styles.segmentTab, activeTab === 'DEBTS' && styles.segmentTabActive]}
-            onPress={() => setActiveTab('DEBTS')}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.segmentTabText, activeTab === 'DEBTS' ? styles.segmentTabTextActive : theme.subtext]}>
-              Debts & Loans{activeDebts.length > 0 ? ` (${activeDebts.length})` : ''}
-            </Text>
-          </TouchableOpacity>
-        </ScrollView>
+            <TouchableOpacity
+              className="tap-scale"
+              style={[styles.segmentTab, activeTab === 'DEBTS' && styles.segmentTabActive]}
+              onPress={() => setActiveTab('DEBTS')}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.segmentTabText, activeTab === 'DEBTS' ? styles.segmentTabTextActive : theme.subtext]}>
+                Debts & Loans{activeDebts.length > 0 ? ` (${activeDebts.length})` : ''}
+              </Text>
+            </TouchableOpacity>
+          </ScrollView>
+        )}
 
         {/* Responsive Grid Layout */}
         <div className="responsive-row">
@@ -1441,13 +1628,13 @@ export default function App() {
               <View className="animate-card-enter" style={[styles.fintechCard, theme.card]}>
                 <View style={styles.cardHeaderFlex}>
                   <View style={styles.headerIconGroup}>
-                    <BriefcaseIcon size={17} color="#10b981" />
+                    <BriefcaseIcon size={17} color="#508a59" />
                     <Text style={[styles.cardTitle, theme.text]}>Cut-off Salary Calculator</Text>
                   </View>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                     <TouchableOpacity className="tap-scale" style={[styles.presetPill, theme.btnBg, { flexDirection: 'row', alignItems: 'center', gap: 4 }]} onPress={() => setShowReportModal(true)} activeOpacity={0.85}>
-                      <FileTextIcon size={13} color="#10b981" />
-                      <Text style={[styles.presetPillText, { color: '#10b981', fontWeight: '800' }]}>PDF Report</Text>
+                      <FileTextIcon size={13} color="#508a59" />
+                      <Text style={[styles.presetPillText, { color: '#508a59', fontWeight: '800' }]}>PDF Report</Text>
                     </TouchableOpacity>
                     <TouchableOpacity className="tap-scale" style={styles.attendanceBtn} onPress={() => setShowAttendanceModal(true)} activeOpacity={0.85}>
                       <CalendarIcon size={14} color="#ffffff" style={{ marginRight: 5 }} />
@@ -1609,7 +1796,7 @@ export default function App() {
                         Base: {formatPeso(baseCutoffPay)}
                       </Text>
                       {additionalPayoutAmount > 0 && (
-                        <Text style={{ color: '#10b981', fontWeight: '800', fontSize: 11 }}>
+                        <Text style={{ color: '#508a59', fontWeight: '800', fontSize: 11 }}>
                           • +Addition: +{formatPeso(additionalPayoutAmount)} {pendingPayoutNote ? `(${pendingPayoutNote})` : ''}
                         </Text>
                       )}
@@ -1629,7 +1816,7 @@ export default function App() {
               <View style={[styles.fintechCard, theme.card]}>
                 <View style={styles.cardHeaderFlex}>
                   <View style={styles.headerIconGroup}>
-                    <PlusIcon size={17} color="#10b981" />
+                    <PlusIcon size={17} color="#508a59" />
                     <Text style={[styles.cardTitle, theme.text]}>Log New Expense</Text>
                   </View>
                 </View>
@@ -1643,7 +1830,7 @@ export default function App() {
                         key={cat.id}
                         style={[
                           styles.categoryChip,
-                          selectedCategory === cat.id ? { backgroundColor: '#10b981', borderColor: '#10b981' } : theme.inputBg
+                          selectedCategory === cat.id ? { backgroundColor: '#508a59', borderColor: '#508a59' } : theme.inputBg
                         ]}
                         onPress={() => handleSelectCategory(cat)}
                         activeOpacity={0.7}
@@ -1717,7 +1904,7 @@ export default function App() {
               <View style={[styles.fintechCard, theme.card]}>
                 <View style={styles.cardHeaderFlex}>
                   <View style={styles.headerIconGroup}>
-                    <CreditCardIcon size={17} color="#10b981" />
+                    <CreditCardIcon size={17} color="#508a59" />
                     <Text style={[styles.cardTitle, theme.text]}>Debts & Loans Tracker</Text>
                   </View>
                   <TouchableOpacity
@@ -1765,7 +1952,7 @@ export default function App() {
                           className="progress-bar-animated"
                           style={{
                             height: '100%',
-                            backgroundColor: '#10b981',
+                            backgroundColor: '#508a59',
                             borderRadius: 99,
                             width: `${Math.min(overallPayoffPct, 100)}%`
                           }}
@@ -1844,7 +2031,7 @@ export default function App() {
               <View style={[styles.fintechCard, theme.card]}>
                 <View style={styles.cardHeaderFlex}>
                   <View style={styles.headerIconGroup}>
-                    <ChartIcon size={17} color="#10b981" />
+                    <ChartIcon size={17} color="#508a59" />
                     <Text style={[styles.cardTitle, theme.text]}>Daily Budget Calculator</Text>
                   </View>
                 </View>
@@ -1989,7 +2176,7 @@ export default function App() {
               <View style={[styles.fintechCard, theme.card]}>
                 <View style={styles.cardHeaderFlex}>
                   <View style={styles.headerIconGroup}>
-                    <ReceiptIcon size={17} color="#10b981" />
+                    <ReceiptIcon size={17} color="#508a59" />
                     <Text style={[styles.cardTitle, theme.text]}>Expenses for {selectedDate}</Text>
                   </View>
                   {dateExpenses.length > 0 && (
@@ -2019,7 +2206,7 @@ export default function App() {
                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                               <Text style={[styles.expDate, theme.subtext]}>{item.date}</Text>
                               {item.categoryId && (
-                                <Text style={{ fontSize: 10, color: '#10b981', fontWeight: '700' }}>
+                                <Text style={{ fontSize: 10, color: '#508a59', fontWeight: '700' }}>
                                   • {itemCat.label}
                                 </Text>
                               )}
@@ -2061,7 +2248,7 @@ export default function App() {
               <View style={[styles.fintechCard, theme.card]}>
                 <View style={styles.cardHeaderFlex}>
                   <View style={styles.headerIconGroup}>
-                    <PieChartIcon size={18} color="#10b981" />
+                    <PieChartIcon size={18} color="#508a59" />
                     <View>
                       <Text style={[styles.cardTitle, theme.text]}>Category Spending Breakdown</Text>
                       <Text style={[styles.mainSubtitle, theme.subtext]}>
@@ -2071,21 +2258,21 @@ export default function App() {
                   </View>
                   <View style={styles.presetPillsRow}>
                     <TouchableOpacity
-                      style={[styles.presetPill, analyticsRange === 'CUTOFF' ? { backgroundColor: '#10b981' } : theme.btnBg]}
+                      style={[styles.presetPill, analyticsRange === 'CUTOFF' ? { backgroundColor: '#508a59' } : theme.btnBg]}
                       onPress={() => setAnalyticsRange('CUTOFF')}
                       activeOpacity={0.7}
                     >
                       <Text style={[styles.presetPillText, analyticsRange === 'CUTOFF' ? { color: '#ffffff' } : theme.text]}>Cut-off</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      style={[styles.presetPill, analyticsRange === 'MONTH' ? { backgroundColor: '#10b981' } : theme.btnBg]}
+                      style={[styles.presetPill, analyticsRange === 'MONTH' ? { backgroundColor: '#508a59' } : theme.btnBg]}
                       onPress={() => setAnalyticsRange('MONTH')}
                       activeOpacity={0.7}
                     >
                       <Text style={[styles.presetPillText, analyticsRange === 'MONTH' ? { color: '#ffffff' } : theme.text]}>Month</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      style={[styles.presetPill, analyticsRange === 'ALL' ? { backgroundColor: '#10b981' } : theme.btnBg]}
+                      style={[styles.presetPill, analyticsRange === 'ALL' ? { backgroundColor: '#508a59' } : theme.btnBg]}
                       onPress={() => setAnalyticsRange('ALL')}
                       activeOpacity={0.7}
                     >
@@ -2141,7 +2328,7 @@ export default function App() {
               <View style={[styles.fintechCard, theme.card]}>
                 <View style={styles.cardHeaderFlex}>
                   <View style={styles.headerIconGroup}>
-                    <CalendarIcon size={18} color="#10b981" />
+                    <CalendarIcon size={18} color="#508a59" />
                     <View>
                       <Text style={[styles.cardTitle, theme.text]}>Financial Calendar & Heatmap</Text>
                       <Text style={[styles.mainSubtitle, theme.subtext]}>
@@ -2164,16 +2351,16 @@ export default function App() {
                 </View>
 
                 {/* Active Cut-off Indicator Banner & Auto-Calculated Cut-off Pay */}
-                <View style={[styles.presetSection, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.09)' : 'rgba(16, 185, 129, 0.08)', padding: 10, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(16, 185, 129, 0.25)', gap: 8 }]}>
+                <View style={[styles.presetSection, { backgroundColor: isDark ? 'rgba(80, 138, 89, 0.09)' : 'rgba(80, 138, 89, 0.08)', padding: 10, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(80, 138, 89, 0.25)', gap: 8 }]}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <BriefcaseIcon size={14} color="#10b981" />
+                      <BriefcaseIcon size={14} color="#508a59" />
                       <Text style={[{ fontSize: 12, fontWeight: '700' }, theme.text]}>
-                        Current Cut-off: <Text style={{ color: '#10b981', fontWeight: '900' }}>{cutoffStart}</Text> ➔ <Text style={{ color: '#f59e0b', fontWeight: '900' }}>{cutoffEnd}</Text>
+                        Current Cut-off: <Text style={{ color: '#508a59', fontWeight: '900' }}>{cutoffStart}</Text> ➔ <Text style={{ color: '#f59e0b', fontWeight: '900' }}>{cutoffEnd}</Text>
                       </Text>
                     </View>
                     <TouchableOpacity
-                      style={[styles.presetPill, { backgroundColor: '#10b981', paddingVertical: 4, paddingHorizontal: 8 }]}
+                      style={[styles.presetPill, { backgroundColor: '#508a59', paddingVertical: 4, paddingHorizontal: 8 }]}
                       onPress={() => {
                         try {
                           const [y, m] = cutoffStart.split('-').map(Number);
@@ -2190,14 +2377,14 @@ export default function App() {
                   {/* Compact Auto-Calculated Cut-off Pay Pill */}
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: isDark ? 'rgba(0,0,0,0.25)' : 'rgba(255,255,255,0.7)', paddingVertical: 5, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)', flexWrap: 'wrap', gap: 6 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                      <Text style={{ fontSize: 9.5, fontWeight: '800', color: isDark ? '#94a3b8' : '#64748b', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                      <Text style={{ fontSize: 9.5, fontWeight: '800', color: isDark ? '#9ca3af' : '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5 }}>
                         Cut-off Pay:
                       </Text>
-                      <Text className="fintech-mono" style={{ fontSize: 14, fontWeight: '900', color: '#10b981' }}>
+                      <Text className="fintech-mono" style={{ fontSize: 14, fontWeight: '900', color: '#508a59' }}>
                         {formatPeso(calculatedCutoffSalary)}
                       </Text>
                       {additionalPayoutAmount > 0 && (
-                        <span style={{ fontSize: 9, fontWeight: 800, color: '#10b981', backgroundColor: isDark ? 'rgba(16, 185, 129, 0.2)' : 'rgba(16, 185, 129, 0.15)', padding: '1px 5px', borderRadius: 4, display: 'inline-flex', alignItems: 'center' }}>
+                        <span style={{ fontSize: 9, fontWeight: 800, color: '#508a59', backgroundColor: isDark ? 'rgba(80, 138, 89, 0.2)' : 'rgba(80, 138, 89, 0.15)', padding: '1px 5px', borderRadius: 4, display: 'inline-flex', alignItems: 'center' }}>
                           +{formatPeso(additionalPayoutAmount)} {pendingPayoutNote ? `(${pendingPayoutNote})` : 'Addition'}
                         </span>
                       )}
@@ -2221,7 +2408,7 @@ export default function App() {
                 <View style={[styles.calendarLegendRow, { gap: 6 }]}>
                   <View style={styles.legendItem}>
                     <Text style={{ fontSize: 10 }}>🚀</Text>
-                    <Text style={[styles.legendText, { color: '#10b981', fontWeight: '800' }]}>Start Date</Text>
+                    <Text style={[styles.legendText, { color: '#508a59', fontWeight: '800' }]}>Start Date</Text>
                   </View>
                   <View style={styles.legendItem}>
                     <Text style={{ fontSize: 10 }}>💰</Text>
@@ -2266,7 +2453,7 @@ export default function App() {
                     }
 
                     const statusBg = item.isCutoffStartDay
-                      ? (isDark ? 'rgba(16, 185, 129, 0.22)' : 'rgba(16, 185, 129, 0.18)')
+                      ? (isDark ? 'rgba(80, 138, 89, 0.22)' : 'rgba(80, 138, 89, 0.18)')
                       : item.isCutoffEndDay
                       ? (isDark ? 'rgba(245, 158, 11, 0.22)' : 'rgba(245, 158, 11, 0.18)')
                       : item.isInCurrentCutoff
@@ -2274,9 +2461,9 @@ export default function App() {
                           ? (isDark ? 'rgba(244, 63, 94, 0.2)' : 'rgba(244, 63, 94, 0.16)')
                           : item.status === 'CAUTION'
                           ? (isDark ? 'rgba(245, 158, 11, 0.18)' : 'rgba(245, 158, 11, 0.16)')
-                          : (isDark ? 'rgba(16, 185, 129, 0.12)' : 'rgba(16, 185, 129, 0.08)'))
+                          : (isDark ? 'rgba(80, 138, 89, 0.12)' : 'rgba(80, 138, 89, 0.08)'))
                       : item.status === 'HEALTHY'
-                      ? (isDark ? 'rgba(16, 185, 129, 0.10)' : 'rgba(16, 185, 129, 0.06)')
+                      ? (isDark ? 'rgba(80, 138, 89, 0.10)' : 'rgba(80, 138, 89, 0.06)')
                       : item.status === 'CAUTION'
                       ? (isDark ? 'rgba(245, 158, 11, 0.12)' : 'rgba(245, 158, 11, 0.10)')
                       : item.status === 'DANGER'
@@ -2284,13 +2471,13 @@ export default function App() {
                       : (isDark ? '#0c121e' : '#f8fafc');
 
                     const borderColor = item.isSelected
-                      ? '#10b981'
+                      ? '#508a59'
                       : item.isCutoffStartDay
-                      ? '#10b981'
+                      ? '#508a59'
                       : item.isCutoffEndDay
                       ? '#f59e0b'
                       : item.isInCurrentCutoff
-                      ? (isDark ? 'rgba(16, 185, 129, 0.45)' : 'rgba(16, 185, 129, 0.4)')
+                      ? (isDark ? 'rgba(80, 138, 89, 0.45)' : 'rgba(80, 138, 89, 0.4)')
                       : item.isToday
                       ? '#3b82f6'
                       : (isDark ? 'rgba(255,255,255,0.06)' : '#e2e8f0');
@@ -2339,7 +2526,7 @@ export default function App() {
                             <span style={{
                               fontSize: 7,
                               fontWeight: 900,
-                              backgroundColor: '#10b981',
+                              backgroundColor: '#508a59',
                               color: '#ffffff',
                               borderRadius: 4,
                               padding: '1px 2px',
@@ -2376,13 +2563,13 @@ export default function App() {
                             lineHeight: 1.1,
                             display: 'block',
                             backgroundColor:
-                              item.attStatus === 'FULL' || item.attStatus === 'SAT_FULL' ? (isDark ? 'rgba(16, 185, 129, 0.22)' : 'rgba(16, 185, 129, 0.16)') :
+                              item.attStatus === 'FULL' || item.attStatus === 'SAT_FULL' ? (isDark ? 'rgba(80, 138, 89, 0.22)' : 'rgba(80, 138, 89, 0.16)') :
                               item.attStatus === 'HALF' ? (isDark ? 'rgba(245, 158, 11, 0.22)' : 'rgba(245, 158, 11, 0.18)') :
                               item.attStatus === 'SPECIAL_HOLIDAY' ? (isDark ? 'rgba(168, 85, 247, 0.25)' : 'rgba(168, 85, 247, 0.2)') :
                               item.attStatus === 'REST_DAY' ? (isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)') :
                               (isDark ? 'rgba(244, 63, 94, 0.25)' : 'rgba(244, 63, 94, 0.2)'),
                             color:
-                              item.attStatus === 'FULL' || item.attStatus === 'SAT_FULL' ? '#10b981' :
+                              item.attStatus === 'FULL' || item.attStatus === 'SAT_FULL' ? '#508a59' :
                               item.attStatus === 'HALF' ? '#f59e0b' :
                               item.attStatus === 'SPECIAL_HOLIDAY' ? '#c084fc' :
                               item.attStatus === 'REST_DAY' ? (isDark ? '#64748b' : '#94a3b8') :
@@ -2399,7 +2586,7 @@ export default function App() {
                         {/* Day Bottom Expense Total */}
                         <div style={{ marginTop: 1 }}>
                           {item.dayTotalSpent > 0 ? (
-                            <span className="fintech-mono" style={{ fontSize: 9, fontWeight: 800, color: item.status === 'DANGER' ? '#f43f5e' : item.status === 'CAUTION' ? '#f59e0b' : '#10b981', display: 'block', wordBreak: 'break-all' }}>
+                            <span className="fintech-mono" style={{ fontSize: 9, fontWeight: 800, color: item.status === 'DANGER' ? '#f43f5e' : item.status === 'CAUTION' ? '#f59e0b' : '#508a59', display: 'block', wordBreak: 'break-all' }}>
                               -{formatPeso(item.dayTotalSpent)}
                             </span>
                           ) : (
@@ -2422,7 +2609,7 @@ export default function App() {
           <View style={[styles.fintechCard, theme.card, { width: '100%' }]}>
             <View style={styles.cardHeaderFlex}>
               <View style={styles.headerIconGroup}>
-                <CreditCardIcon size={20} color="#10b981" />
+                <CreditCardIcon size={20} color="#508a59" />
                 <View>
                   <Text style={[styles.cardTitle, theme.text, { fontSize: 17 }]}>Debt & Loan Manager</Text>
                   <Text style={[styles.mainSubtitle, theme.subtext, { marginTop: 1 }]}>
@@ -2444,14 +2631,14 @@ export default function App() {
             <View style={[styles.debtManagerHeroBanner, theme.heroSalaryBg]}>
               <View style={styles.heroBannerHeader}>
                 <Text style={styles.heroTag}>TOTAL OUTSTANDING DEBT BALANCE</Text>
-                <View style={[styles.workdaysPill, totalDebtRemaining === 0 && { backgroundColor: 'rgba(16, 185, 129, 0.2)' }]}>
+                <View style={[styles.workdaysPill, totalDebtRemaining === 0 && { backgroundColor: 'rgba(80, 138, 89, 0.2)' }]}>
                   <Text style={styles.workdaysPillText}>
                     {overallPayoffPct}% Repaid
                   </Text>
                 </View>
               </View>
 
-              <Text className="fintech-mono" style={[styles.heroSalaryValue, totalDebtRemaining > 0 ? { color: '#f43f5e' } : { color: '#10b981' }]}>
+              <Text className="fintech-mono" style={[styles.heroSalaryValue, totalDebtRemaining > 0 ? { color: '#f43f5e' } : { color: '#508a59' }]}>
                 {formatPeso(totalDebtRemaining)}
               </Text>
 
@@ -2466,7 +2653,7 @@ export default function App() {
                     className="progress-bar-animated"
                     style={{
                       height: '100%',
-                      backgroundColor: '#10b981',
+                      backgroundColor: '#508a59',
                       borderRadius: 99,
                       width: `${Math.min(overallPayoffPct, 100)}%`
                     }}
@@ -2484,7 +2671,7 @@ export default function App() {
                 </View>
                 <View style={styles.miniMetricBox}>
                   <Text style={styles.miniMetricLabel}>Total Repaid</Text>
-                  <Text className="fintech-mono" style={[styles.miniMetricValue, { color: '#10b981' }]}>
+                  <Text className="fintech-mono" style={[styles.miniMetricValue, { color: '#508a59' }]}>
                     {formatPeso(totalDebtPaid)}
                   </Text>
                 </View>
@@ -2584,7 +2771,7 @@ export default function App() {
 
                         <View style={[styles.debtStatusPill, isSettled ? styles.debtPillSettled : styles.debtPillActive]}>
                           {isSettled ? (
-                            <CheckCircleIcon size={12} color="#10b981" style={{ marginRight: 4 }} />
+                            <CheckCircleIcon size={12} color="#508a59" style={{ marginRight: 4 }} />
                           ) : null}
                           <Text style={[styles.debtStatusPillText, isSettled ? styles.textSuccess : styles.debtStatusActiveText]}>
                             {isSettled ? 'FULLY PAID' : `${pct}% PAID`}
@@ -2626,7 +2813,7 @@ export default function App() {
                               className="progress-bar-animated"
                               style={{
                                 height: '100%',
-                                backgroundColor: isSettled ? '#10b981' : '#3b82f6',
+                                backgroundColor: isSettled ? '#508a59' : '#3b82f6',
                                 borderRadius: 99,
                                 width: `${Math.min(pct, 100)}%`
                               }}
@@ -2690,7 +2877,7 @@ export default function App() {
                         <View style={[styles.debtHistorySection, theme.card]}>
                           <View style={styles.debtHistoryHeaderRow}>
                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                              <HistoryIcon size={14} color="#10b981" />
+                              <HistoryIcon size={14} color="#508a59" />
                               <Text style={[styles.debtHistoryTitle, theme.text]}>Installment Payment History</Text>
                             </View>
                             <Text style={[styles.breakdownMuted, theme.subtext]}>
@@ -2710,7 +2897,7 @@ export default function App() {
                                 <View key={p.id || idx} style={[styles.debtPaymentRow, theme.inputBg]}>
                                   <View style={styles.debtPaymentLeft}>
                                     <View style={styles.debtPaymentIconCircle}>
-                                      <CheckIcon size={11} color="#10b981" />
+                                      <CheckIcon size={11} color="#508a59" />
                                     </View>
                                     <View>
                                       <Text style={[styles.debtPaymentNoteText, theme.text]}>
@@ -2723,7 +2910,7 @@ export default function App() {
                                   </View>
 
                                   <View style={styles.debtPaymentRight}>
-                                    <Text className="fintech-mono" style={[styles.debtPaymentAmtText, { color: '#10b981' }]}>
+                                    <Text className="fintech-mono" style={[styles.debtPaymentAmtText, { color: '#508a59' }]}>
                                       +{formatPeso(p.amount)}
                                     </Text>
                                     <TouchableOpacity
@@ -2753,29 +2940,31 @@ export default function App() {
         </Text>
 
       </ScrollView>
+        </div>
+      </div>
 
       {/* 1. RADIX UI DIALOG: QUICK-ADD EXPENSE MODAL */}
       <Dialog.Root open={showAddModal} onOpenChange={setShowAddModal}>
         <Dialog.Portal>
           <Dialog.Overlay className="radix-dialog-overlay" />
-          <Dialog.Content className={`radix-dialog-content ${!isDark ? 'light-mode-dialog' : ''}`}>
+          <Dialog.Content className={`radix-dialog-content ${isDark ? 'dark-mode-dialog' : ''}`}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <PlusIcon size={18} color="#10b981" />
-                <Dialog.Title style={{ fontSize: 16, fontWeight: 800, color: isDark ? '#f8fafc' : '#0f172a', margin: 0 }}>
+                <PlusIcon size={18} color="#508a59" />
+                <Dialog.Title style={{ fontSize: 16, fontWeight: 800, color: isDark ? '#f9fafb' : '#111827', margin: 0 }}>
                   Quick Log Expense
                 </Dialog.Title>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                style={{ background: 'transparent', border: 'none', color: isDark ? '#94a3b8' : '#64748b', fontSize: 18, cursor: 'pointer', padding: 4 }}
+                style={{ background: 'transparent', border: 'none', color: isDark ? '#9ca3af' : '#6b7280', fontSize: 18, cursor: 'pointer', padding: 4 }}
               >
                 ✕
               </button>
             </div>
             
-            <Dialog.Description style={{ fontSize: 12, color: isDark ? '#94a3b8' : '#64748b', margin: 0 }}>
+            <Dialog.Description style={{ fontSize: 12, color: isDark ? '#9ca3af' : '#6b7280', margin: 0 }}>
               Record a purchase or payment to your daily budget.
             </Dialog.Description>
 
@@ -2787,7 +2976,7 @@ export default function App() {
                     key={cat.id}
                     style={[
                       styles.categoryChip,
-                      selectedCategory === cat.id ? { backgroundColor: '#10b981', borderColor: '#10b981' } : theme.inputBg
+                      selectedCategory === cat.id ? { backgroundColor: '#508a59', borderColor: '#508a59' } : theme.inputBg
                     ]}
                     onPress={() => handleSelectCategory(cat)}
                     activeOpacity={0.7}
@@ -2870,19 +3059,19 @@ export default function App() {
       <Dialog.Root open={!!confirmModal} onOpenChange={(open) => !open && setConfirmModal(null)}>
         <Dialog.Portal>
           <Dialog.Overlay className="radix-dialog-overlay" />
-          <Dialog.Content className={`radix-dialog-content radix-confirm-content ${!isDark ? 'light-mode-dialog' : ''}`}>
+          <Dialog.Content className={`radix-dialog-content radix-confirm-content ${isDark ? 'dark-mode-dialog' : ''}`}>
             <View style={[
               styles.confirmIconBubble,
               confirmModal?.isDanger ? styles.bubbleDanger : styles.bubblePrimary
             ]}>
-              <AlertTriangleIcon size={24} color={confirmModal?.isDanger ? '#f43f5e' : '#10b981'} />
+              <AlertTriangleIcon size={24} color={confirmModal?.isDanger ? '#f43f5e' : '#508a59'} />
             </View>
 
-            <Dialog.Title style={{ fontSize: 17, fontWeight: 800, color: isDark ? '#f8fafc' : '#0f172a', textAlign: 'center', margin: 0 }}>
+            <Dialog.Title style={{ fontSize: 17, fontWeight: 800, color: isDark ? '#f9fafb' : '#111827', textAlign: 'center', margin: 0 }}>
               {confirmModal?.title || 'Confirm Action'}
             </Dialog.Title>
 
-            <Dialog.Description style={{ fontSize: 13, color: isDark ? '#94a3b8' : '#64748b', textAlign: 'center', lineHeight: '18px', margin: 0 }}>
+            <Dialog.Description style={{ fontSize: 13, color: isDark ? '#9ca3af' : '#6b7280', textAlign: 'center', lineHeight: '18px', margin: 0 }}>
               {confirmModal?.message || 'Are you sure you want to proceed?'}
             </Dialog.Description>
 
@@ -2918,24 +3107,24 @@ export default function App() {
       <Dialog.Root open={showAttendanceModal} onOpenChange={setShowAttendanceModal}>
         <Dialog.Portal>
           <Dialog.Overlay className="radix-dialog-overlay" />
-          <Dialog.Content className={`radix-dialog-content ${!isDark ? 'light-mode-dialog' : ''}`}>
+          <Dialog.Content className={`radix-dialog-content ${isDark ? 'dark-mode-dialog' : ''}`}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <CalendarIcon size={18} color="#10b981" />
-                <Dialog.Title style={{ fontSize: 16, fontWeight: 800, color: isDark ? '#f8fafc' : '#0f172a', margin: 0 }}>
+                <CalendarIcon size={18} color="#508a59" />
+                <Dialog.Title style={{ fontSize: 16, fontWeight: 800, color: isDark ? '#f9fafb' : '#111827', margin: 0 }}>
                   Attendance & Tardiness Sheet
                 </Dialog.Title>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAttendanceModal(false)}
-                style={{ background: 'transparent', border: 'none', color: isDark ? '#94a3b8' : '#64748b', fontSize: 18, cursor: 'pointer', padding: 4 }}
+                style={{ background: 'transparent', border: 'none', color: isDark ? '#9ca3af' : '#6b7280', fontSize: 18, cursor: 'pointer', padding: 4 }}
               >
                 ✕
               </button>
             </div>
 
-            <Dialog.Description style={{ fontSize: 12, color: isDark ? '#94a3b8' : '#64748b', margin: 0 }}>
+            <Dialog.Description style={{ fontSize: 12, color: isDark ? '#9ca3af' : '#6b7280', margin: 0 }}>
               Tap attendance status to cycle: Full Day (1.0x) → Half Day (0.5x) → Special Holiday (No Pay 0x) → Absent (0x) → Sunday Rest.
             </Dialog.Description>
 
@@ -3070,21 +3259,21 @@ export default function App() {
       <Dialog.Root open={!!editItem} onOpenChange={(open) => !open && setEditItem(null)}>
         <Dialog.Portal>
           <Dialog.Overlay className="radix-dialog-overlay" />
-          <Dialog.Content className={`radix-dialog-content ${!isDark ? 'light-mode-dialog' : ''}`}>
+          <Dialog.Content className={`radix-dialog-content ${isDark ? 'dark-mode-dialog' : ''}`}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Dialog.Title style={{ fontSize: 16, fontWeight: 800, color: isDark ? '#f8fafc' : '#0f172a', margin: 0 }}>
+              <Dialog.Title style={{ fontSize: 16, fontWeight: 800, color: isDark ? '#f9fafb' : '#111827', margin: 0 }}>
                 Edit Expense Record
               </Dialog.Title>
               <button
                 type="button"
                 onClick={() => setEditItem(null)}
-                style={{ background: 'transparent', border: 'none', color: isDark ? '#94a3b8' : '#64748b', fontSize: 18, cursor: 'pointer', padding: 4 }}
+                style={{ background: 'transparent', border: 'none', color: isDark ? '#9ca3af' : '#6b7280', fontSize: 18, cursor: 'pointer', padding: 4 }}
               >
                 ✕
               </button>
             </div>
 
-            <Dialog.Description style={{ fontSize: 12, color: isDark ? '#94a3b8' : '#64748b', margin: 0 }}>
+            <Dialog.Description style={{ fontSize: 12, color: isDark ? '#9ca3af' : '#6b7280', margin: 0 }}>
               Update description, category, amount, or date for this logged expense.
             </Dialog.Description>
 
@@ -3096,7 +3285,7 @@ export default function App() {
                     key={cat.id}
                     style={[
                       styles.categoryChip,
-                      editCategory === cat.id ? { backgroundColor: '#10b981', borderColor: '#10b981' } : theme.inputBg
+                      editCategory === cat.id ? { backgroundColor: '#508a59', borderColor: '#508a59' } : theme.inputBg
                     ]}
                     onPress={() => setEditCategory(cat.id)}
                     activeOpacity={0.7}
@@ -3154,24 +3343,24 @@ export default function App() {
       <Dialog.Root open={showAddDebtModal} onOpenChange={setShowAddDebtModal}>
         <Dialog.Portal>
           <Dialog.Overlay className="radix-dialog-overlay" />
-          <Dialog.Content className={`radix-dialog-content ${!isDark ? 'light-mode-dialog' : ''}`}>
+          <Dialog.Content className={`radix-dialog-content ${isDark ? 'dark-mode-dialog' : ''}`}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <CreditCardIcon size={18} color="#10b981" />
-                <Dialog.Title style={{ fontSize: 16, fontWeight: 800, color: isDark ? '#f8fafc' : '#0f172a', margin: 0 }}>
+                <CreditCardIcon size={18} color="#508a59" />
+                <Dialog.Title style={{ fontSize: 16, fontWeight: 800, color: isDark ? '#f9fafb' : '#111827', margin: 0 }}>
                   Record New Debt / Loan
                 </Dialog.Title>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddDebtModal(false)}
-                style={{ background: 'transparent', border: 'none', color: isDark ? '#94a3b8' : '#64748b', fontSize: 18, cursor: 'pointer', padding: 4 }}
+                style={{ background: 'transparent', border: 'none', color: isDark ? '#9ca3af' : '#6b7280', fontSize: 18, cursor: 'pointer', padding: 4 }}
               >
                 ✕
               </button>
             </div>
 
-            <Dialog.Description style={{ fontSize: 12, color: isDark ? '#94a3b8' : '#64748b', margin: 0 }}>
+            <Dialog.Description style={{ fontSize: 12, color: isDark ? '#9ca3af' : '#6b7280', margin: 0 }}>
               Add a loan or debt (e.g. Motorcycle ₱80k, Personal, Gadgets) to track installments.
             </Dialog.Description>
 
@@ -3182,7 +3371,7 @@ export default function App() {
                 {DEBT_CATEGORIES.map(cat => (
                   <TouchableOpacity
                     key={cat.id}
-                    style={[styles.categoryChip, debtCategory === cat.id ? { backgroundColor: '#10b981' } : theme.inputBg]}
+                    style={[styles.categoryChip, debtCategory === cat.id ? { backgroundColor: '#508a59' } : theme.inputBg]}
                     onPress={() => setDebtCategory(cat.id)}
                     activeOpacity={0.7}
                   >
@@ -3274,21 +3463,21 @@ export default function App() {
       <Dialog.Root open={!!editDebtItem} onOpenChange={(open) => !open && setEditDebtItem(null)}>
         <Dialog.Portal>
           <Dialog.Overlay className="radix-dialog-overlay" />
-          <Dialog.Content className={`radix-dialog-content ${!isDark ? 'light-mode-dialog' : ''}`}>
+          <Dialog.Content className={`radix-dialog-content ${isDark ? 'dark-mode-dialog' : ''}`}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Dialog.Title style={{ fontSize: 16, fontWeight: 800, color: isDark ? '#f8fafc' : '#0f172a', margin: 0 }}>
+              <Dialog.Title style={{ fontSize: 16, fontWeight: 800, color: isDark ? '#f9fafb' : '#111827', margin: 0 }}>
                 Edit Debt / Loan Record
               </Dialog.Title>
               <button
                 type="button"
                 onClick={() => setEditDebtItem(null)}
-                style={{ background: 'transparent', border: 'none', color: isDark ? '#94a3b8' : '#64748b', fontSize: 18, cursor: 'pointer', padding: 4 }}
+                style={{ background: 'transparent', border: 'none', color: isDark ? '#9ca3af' : '#6b7280', fontSize: 18, cursor: 'pointer', padding: 4 }}
               >
                 ✕
               </button>
             </div>
 
-            <Dialog.Description style={{ fontSize: 12, color: isDark ? '#94a3b8' : '#64748b', margin: 0 }}>
+            <Dialog.Description style={{ fontSize: 12, color: isDark ? '#9ca3af' : '#6b7280', margin: 0 }}>
               Update title, principal total, target installment, or notes.
             </Dialog.Description>
 
@@ -3298,7 +3487,7 @@ export default function App() {
                 {DEBT_CATEGORIES.map(cat => (
                   <TouchableOpacity
                     key={cat.id}
-                    style={[styles.categoryChip, debtCategory === cat.id ? { backgroundColor: '#10b981' } : theme.inputBg]}
+                    style={[styles.categoryChip, debtCategory === cat.id ? { backgroundColor: '#508a59' } : theme.inputBg]}
                     onPress={() => setDebtCategory(cat.id)}
                     activeOpacity={0.7}
                   >
@@ -3381,18 +3570,18 @@ export default function App() {
       <Dialog.Root open={showPaymentModal} onOpenChange={setShowPaymentModal}>
         <Dialog.Portal>
           <Dialog.Overlay className="radix-dialog-overlay" />
-          <Dialog.Content className={`radix-dialog-content ${!isDark ? 'light-mode-dialog' : ''}`}>
+          <Dialog.Content className={`radix-dialog-content ${isDark ? 'dark-mode-dialog' : ''}`}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <PlusIcon size={18} color="#10b981" />
-                <Dialog.Title style={{ fontSize: 16, fontWeight: 800, color: isDark ? '#f8fafc' : '#0f172a', margin: 0 }}>
+                <PlusIcon size={18} color="#508a59" />
+                <Dialog.Title style={{ fontSize: 16, fontWeight: 800, color: isDark ? '#f9fafb' : '#111827', margin: 0 }}>
                   Record Installment / Fee Payment
                 </Dialog.Title>
               </div>
               <button
                 type="button"
                 onClick={() => setShowPaymentModal(false)}
-                style={{ background: 'transparent', border: 'none', color: isDark ? '#94a3b8' : '#64748b', fontSize: 18, cursor: 'pointer', padding: 4 }}
+                style={{ background: 'transparent', border: 'none', color: isDark ? '#9ca3af' : '#6b7280', fontSize: 18, cursor: 'pointer', padding: 4 }}
               >
                 ✕
               </button>
@@ -3401,7 +3590,7 @@ export default function App() {
             {selectedDebtForPayment && (
               <View style={[styles.modalBanner, theme.inputBg]}>
                 <Text style={[styles.modalBannerText, theme.text]}>
-                  Recording payment for <Text style={{ fontWeight: '800', color: '#10b981' }}>{selectedDebtForPayment.title}</Text>{"\n"}
+                  Recording payment for <Text style={{ fontWeight: '800', color: '#508a59' }}>{selectedDebtForPayment.title}</Text>{"\n"}
                   Current Remaining: <Text style={{ fontWeight: '800', color: '#f43f5e' }}>{formatPeso(Math.max(0, selectedDebtForPayment.totalAmount - (selectedDebtForPayment.payments || []).reduce((s, p) => s + p.amount, 0)))}</Text>
                 </Text>
               </View>
@@ -3490,19 +3679,19 @@ export default function App() {
       <Dialog.Root open={showReportModal} onOpenChange={setShowReportModal}>
         <Dialog.Portal>
           <Dialog.Overlay className="radix-dialog-overlay" />
-          <Dialog.Content className={`radix-dialog-content printable-payslip ${!isDark ? 'light-mode-dialog' : ''}`} style={{ maxWidth: 680, padding: 22 }}>
+          <Dialog.Content className={`radix-dialog-content printable-payslip ${isDark ? 'dark-mode-dialog' : ''}`} style={{ maxWidth: 680, padding: 22 }}>
             
             {/* Report Header Bar */}
             <div style={{ borderBottom: isDark ? '2px solid rgba(255,255,255,0.15)' : '2px solid #0f172a', paddingBottom: 10, marginBottom: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <BriefcaseIcon size={20} color="#10b981" />
-                    <span style={{ fontSize: 11, fontWeight: 900, letterSpacing: 1, textTransform: 'uppercase', color: '#10b981' }}>
+                    <BriefcaseIcon size={20} color="#508a59" />
+                    <span style={{ fontSize: 11, fontWeight: 900, letterSpacing: 1, textTransform: 'uppercase', color: '#508a59' }}>
                       BUDGET PRO • FINANCIAL MANAGEMENT
                     </span>
                   </div>
-                  <Dialog.Title style={{ fontSize: 17, fontWeight: 900, color: isDark ? '#f8fafc' : '#0f172a', margin: '3px 0 0 0', letterSpacing: -0.3 }}>
+                  <Dialog.Title style={{ fontSize: 17, fontWeight: 900, color: isDark ? '#f9fafb' : '#111827', margin: '3px 0 0 0', letterSpacing: -0.3 }}>
                     SEMI-MONTHLY CUT-OFF BUDGET & COMPENSATION REPORT
                   </Dialog.Title>
                 </div>
@@ -3510,7 +3699,7 @@ export default function App() {
                   type="button"
                   className="no-print"
                   onClick={() => setShowReportModal(false)}
-                  style={{ background: 'transparent', border: 'none', color: isDark ? '#94a3b8' : '#64748b', fontSize: 18, cursor: 'pointer', padding: 4 }}
+                  style={{ background: 'transparent', border: 'none', color: isDark ? '#9ca3af' : '#6b7280', fontSize: 18, cursor: 'pointer', padding: 4 }}
                 >
                   ✕
                 </button>
@@ -3520,30 +3709,30 @@ export default function App() {
             {/* 4-Box Metadata Header Grid */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, marginBottom: 12, backgroundColor: isDark ? 'rgba(0,0,0,0.25)' : '#f8fafc', border: isDark ? '1px solid rgba(255,255,255,0.08)' : '1px solid #e2e8f0', borderRadius: 8, padding: 8 }}>
               <div>
-                <div style={{ fontSize: 9, fontWeight: 800, color: isDark ? '#94a3b8' : '#64748b', textTransform: 'uppercase' }}>Period</div>
-                <div style={{ fontSize: 11, fontWeight: 700, color: isDark ? '#f8fafc' : '#0f172a', marginTop: 2 }}>{cutoffStart} ~ {cutoffEnd}</div>
+                <div style={{ fontSize: 9, fontWeight: 800, color: isDark ? '#9ca3af' : '#6b7280', textTransform: 'uppercase' }}>Period</div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: isDark ? '#f9fafb' : '#111827', marginTop: 2 }}>{cutoffStart} ~ {cutoffEnd}</div>
               </div>
               <div>
-                <div style={{ fontSize: 9, fontWeight: 800, color: isDark ? '#94a3b8' : '#64748b', textTransform: 'uppercase' }}>Generated</div>
-                <div style={{ fontSize: 11, fontWeight: 700, color: isDark ? '#f8fafc' : '#0f172a', marginTop: 2 }}>{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
+                <div style={{ fontSize: 9, fontWeight: 800, color: isDark ? '#9ca3af' : '#6b7280', textTransform: 'uppercase' }}>Generated</div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: isDark ? '#f9fafb' : '#111827', marginTop: 2 }}>{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
               </div>
               <div>
-                <div style={{ fontSize: 9, fontWeight: 800, color: isDark ? '#94a3b8' : '#64748b', textTransform: 'uppercase' }}>Attendance</div>
-                <div style={{ fontSize: 11, fontWeight: 700, color: '#10b981', marginTop: 2 }}>{totalAttendedDays} / {totalScheduledDays} Workdays</div>
+                <div style={{ fontSize: 9, fontWeight: 800, color: isDark ? '#9ca3af' : '#6b7280', textTransform: 'uppercase' }}>Attendance</div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#508a59', marginTop: 2 }}>{totalAttendedDays} / {totalScheduledDays} Workdays</div>
               </div>
               <div>
-                <div style={{ fontSize: 9, fontWeight: 800, color: isDark ? '#94a3b8' : '#64748b', textTransform: 'uppercase' }}>Salary Base</div>
-                <div style={{ fontSize: 11, fontWeight: 700, color: isDark ? '#f8fafc' : '#0f172a', marginTop: 2 }}>{parseFloat(monthlySalary) > 0 ? `${formatPeso(monthlySalary)}/mo` : 'Not Set'}</div>
+                <div style={{ fontSize: 9, fontWeight: 800, color: isDark ? '#9ca3af' : '#6b7280', textTransform: 'uppercase' }}>Salary Base</div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: isDark ? '#f9fafb' : '#111827', marginTop: 2 }}>{parseFloat(monthlySalary) > 0 ? `${formatPeso(monthlySalary)}/mo` : 'Not Set'}</div>
               </div>
             </div>
 
             {/* Top 3 KPI Executive Highlights */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 12 }}>
-              <div style={{ backgroundColor: isDark ? 'rgba(16, 185, 129, 0.12)' : 'rgba(16, 185, 129, 0.08)', border: '1.5px solid rgba(16, 185, 129, 0.3)', borderRadius: 8, padding: '8px', textAlign: 'center' }}>
-                <div style={{ fontSize: 9.5, fontWeight: 800, color: '#10b981', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+              <div style={{ backgroundColor: isDark ? 'rgba(80, 138, 89, 0.12)' : 'rgba(80, 138, 89, 0.08)', border: '1.5px solid rgba(80, 138, 89, 0.3)', borderRadius: 8, padding: '8px', textAlign: 'center' }}>
+                <div style={{ fontSize: 9.5, fontWeight: 800, color: '#508a59', textTransform: 'uppercase', letterSpacing: 0.5 }}>
                   Net Inflow (Take-Home)
                 </div>
-                <div className="fintech-mono" style={{ fontSize: 16, fontWeight: 900, color: '#10b981', marginTop: 2 }}>
+                <div className="fintech-mono" style={{ fontSize: 16, fontWeight: 900, color: '#508a59', marginTop: 2 }}>
                   {formatPeso(calculatedCutoffSalary)}
                 </div>
               </div>
@@ -3557,11 +3746,11 @@ export default function App() {
                 </div>
               </div>
 
-              <div style={{ backgroundColor: isDark ? (cutoffNetFreeCash >= 0 ? 'rgba(16, 185, 129, 0.15)' : 'rgba(244, 63, 94, 0.15)') : (cutoffNetFreeCash >= 0 ? 'rgba(16, 185, 129, 0.10)' : 'rgba(244, 63, 94, 0.08)'), border: `1.5px solid ${cutoffNetFreeCash >= 0 ? '#10b981' : '#f43f5e'}`, borderRadius: 8, padding: '8px', textAlign: 'center' }}>
-                <div style={{ fontSize: 9.5, fontWeight: 800, color: cutoffNetFreeCash >= 0 ? '#10b981' : '#f43f5e', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+              <div style={{ backgroundColor: isDark ? (cutoffNetFreeCash >= 0 ? 'rgba(80, 138, 89, 0.15)' : 'rgba(244, 63, 94, 0.15)') : (cutoffNetFreeCash >= 0 ? 'rgba(80, 138, 89, 0.10)' : 'rgba(244, 63, 94, 0.08)'), border: `1.5px solid ${cutoffNetFreeCash >= 0 ? '#508a59' : '#f43f5e'}`, borderRadius: 8, padding: '8px', textAlign: 'center' }}>
+                <div style={{ fontSize: 9.5, fontWeight: 800, color: cutoffNetFreeCash >= 0 ? '#508a59' : '#f43f5e', textTransform: 'uppercase', letterSpacing: 0.5 }}>
                   Net Disposable Surplus
                 </div>
-                <div className="fintech-mono" style={{ fontSize: 16, fontWeight: 900, color: cutoffNetFreeCash >= 0 ? '#10b981' : '#f43f5e', marginTop: 2 }}>
+                <div className="fintech-mono" style={{ fontSize: 16, fontWeight: 900, color: cutoffNetFreeCash >= 0 ? '#508a59' : '#f43f5e', marginTop: 2 }}>
                   {formatPeso(cutoffNetFreeCash)}
                 </div>
               </div>
@@ -3576,7 +3765,7 @@ export default function App() {
                 <tbody>
                   <tr style={{ borderBottom: isDark ? '1px solid rgba(255,255,255,0.06)' : '1px solid #e2e8f0' }}>
                     <td style={{ padding: '5px 10px', color: isDark ? '#94a3b8' : '#475569' }}>Workday Attended Earnings ({totalAttendedDays} Days)</td>
-                    <td style={{ padding: '5px 10px', textAlign: 'right', fontWeight: '700', color: isDark ? '#f8fafc' : '#0f172a' }} className="fintech-mono">
+                    <td style={{ padding: '5px 10px', textAlign: 'right', fontWeight: '700', color: isDark ? '#f9fafb' : '#111827' }} className="fintech-mono">
                       {formatPeso(grossCutoffSalary)}
                     </td>
                   </tr>
@@ -3592,19 +3781,19 @@ export default function App() {
                   )}
                   {additionalPayoutAmount > 0 && (
                     <tr style={{ borderBottom: isDark ? '1px solid rgba(255,255,255,0.06)' : '1px solid #e2e8f0' }}>
-                      <td style={{ padding: '5px 10px', color: '#10b981' }}>
+                      <td style={{ padding: '5px 10px', color: '#508a59' }}>
                         Pending Payout / Finance Addition {pendingPayoutNote ? `(${pendingPayoutNote})` : ''}
                       </td>
-                      <td style={{ padding: '5px 10px', textAlign: 'right', fontWeight: '700', color: '#10b981' }} className="fintech-mono">
+                      <td style={{ padding: '5px 10px', textAlign: 'right', fontWeight: '700', color: '#508a59' }} className="fintech-mono">
                         +{formatPeso(additionalPayoutAmount)}
                       </td>
                     </tr>
                   )}
-                  <tr style={{ backgroundColor: isDark ? 'rgba(16, 185, 129, 0.14)' : 'rgba(16, 185, 129, 0.08)', fontWeight: 900 }}>
-                    <td style={{ padding: '7px 10px', color: isDark ? '#f8fafc' : '#0f172a', fontWeight: 800 }}>
+                  <tr style={{ backgroundColor: isDark ? 'rgba(80, 138, 89, 0.14)' : 'rgba(80, 138, 89, 0.08)', fontWeight: 900 }}>
+                    <td style={{ padding: '7px 10px', color: isDark ? '#f9fafb' : '#111827', fontWeight: 800 }}>
                       TOTAL NET TAKE-HOME PAY (INFLOW)
                     </td>
-                    <td style={{ padding: '7px 10px', textAlign: 'right', fontSize: 13, fontWeight: 900, color: '#10b981' }} className="fintech-mono">
+                    <td style={{ padding: '7px 10px', textAlign: 'right', fontSize: 13, fontWeight: 900, color: '#508a59' }} className="fintech-mono">
                       {formatPeso(calculatedCutoffSalary)}
                     </td>
                   </tr>
@@ -3636,7 +3825,7 @@ export default function App() {
                     </td>
                   </tr>
                   <tr style={{ backgroundColor: isDark ? 'rgba(244, 63, 94, 0.10)' : 'rgba(244, 63, 94, 0.05)', fontWeight: 800 }}>
-                    <td style={{ padding: '7px 10px', color: isDark ? '#f8fafc' : '#0f172a' }}>
+                    <td style={{ padding: '7px 10px', color: isDark ? '#f9fafb' : '#111827' }}>
                       TOTAL BUDGET DISBURSED (OUTFLOW)
                     </td>
                     <td style={{ padding: '7px 10px', textAlign: 'right', fontSize: 13, fontWeight: 900, color: '#f43f5e' }} className="fintech-mono">
@@ -3658,15 +3847,15 @@ export default function App() {
                     <td style={{ padding: '5px 10px', color: isDark ? '#94a3b8' : '#475569' }}>
                       Budget Retention / Savings Ratio
                     </td>
-                    <td style={{ padding: '5px 10px', textAlign: 'right', fontWeight: '700', color: cutoffNetFreeCash >= 0 ? '#10b981' : '#f43f5e' }}>
+                    <td style={{ padding: '5px 10px', textAlign: 'right', fontWeight: '700', color: cutoffNetFreeCash >= 0 ? '#508a59' : '#f43f5e' }}>
                       {calculatedCutoffSalary > 0 ? `${Math.round((cutoffNetFreeCash / calculatedCutoffSalary) * 100)}% of income preserved` : '0%'}
                     </td>
                   </tr>
-                  <tr style={{ backgroundColor: isDark ? (cutoffNetFreeCash >= 0 ? 'rgba(16, 185, 129, 0.16)' : 'rgba(244, 63, 94, 0.16)') : (cutoffNetFreeCash >= 0 ? 'rgba(16, 185, 129, 0.10)' : 'rgba(244, 63, 94, 0.08)'), fontWeight: 900 }}>
-                    <td style={{ padding: '7px 10px', color: isDark ? '#f8fafc' : '#0f172a', fontWeight: 900 }}>
+                  <tr style={{ backgroundColor: isDark ? (cutoffNetFreeCash >= 0 ? 'rgba(80, 138, 89, 0.16)' : 'rgba(244, 63, 94, 0.16)') : (cutoffNetFreeCash >= 0 ? 'rgba(80, 138, 89, 0.10)' : 'rgba(244, 63, 94, 0.08)'), fontWeight: 900 }}>
+                    <td style={{ padding: '7px 10px', color: isDark ? '#f9fafb' : '#111827', fontWeight: 900 }}>
                       NET FREE CASH SURPLUS (REMAINING)
                     </td>
-                    <td style={{ padding: '7px 10px', textAlign: 'right', fontSize: 14, fontWeight: 900, color: cutoffNetFreeCash >= 0 ? '#10b981' : '#f43f5e' }} className="fintech-mono">
+                    <td style={{ padding: '7px 10px', textAlign: 'right', fontSize: 14, fontWeight: 900, color: cutoffNetFreeCash >= 0 ? '#508a59' : '#f43f5e' }} className="fintech-mono">
                       {formatPeso(cutoffNetFreeCash)}
                     </td>
                   </tr>
@@ -3675,12 +3864,12 @@ export default function App() {
             </div>
 
             {/* Formal Sign-off Verification Block */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: isDark ? '1px solid rgba(255,255,255,0.1)' : '1px solid #cbd5e1', paddingTop: 8, marginTop: 6, fontSize: 10, color: isDark ? '#94a3b8' : '#64748b' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: isDark ? '1px solid rgba(255,255,255,0.1)' : '1px solid #cbd5e1', paddingTop: 8, marginTop: 6, fontSize: 10, color: isDark ? '#9ca3af' : '#6b7280' }}>
               <div>
                 <span>Prepared by: <strong>Account Holder</strong></span>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <span>Status: <strong style={{ color: cutoffNetFreeCash >= 0 ? '#10b981' : '#f43f5e' }}>{cutoffNetFreeCash >= 0 ? '🟢 Surplus Standing' : '🔴 Deficit Standing'}</strong></span>
+                <span>Status: <strong style={{ color: cutoffNetFreeCash >= 0 ? '#508a59' : '#f43f5e' }}>{cutoffNetFreeCash >= 0 ? '🟢 Surplus Standing' : '🔴 Deficit Standing'}</strong></span>
               </div>
             </div>
 
@@ -3699,7 +3888,7 @@ export default function App() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 6,
-                  backgroundColor: '#10b981',
+                  backgroundColor: '#508a59',
                   color: '#ffffff',
                   fontWeight: 800,
                   fontSize: 13,
@@ -3718,7 +3907,7 @@ export default function App() {
                 type="button"
                 style={{
                   backgroundColor: isDark ? '#334155' : '#e2e8f0',
-                  color: isDark ? '#f8fafc' : '#0f172a',
+                  color: isDark ? '#f9fafb' : '#111827',
                   fontWeight: 700,
                   fontSize: 13,
                   padding: '10px 18px',
@@ -3735,7 +3924,8 @@ export default function App() {
         </Dialog.Portal>
       </Dialog.Root>
 
-      {/* MOBILE BOTTOM NAVIGATION BAR */}
+      {/* MOBILE BOTTOM NAVIGATION BAR (Mobile Only) */}
+      {!isDesktop && (
       <View style={[styles.bottomNavContainer, isDark ? styles.bottomNavDark : styles.bottomNavLight]}>
         <TouchableOpacity
           style={[styles.bottomNavItem, activeTab === 'ALL' && styles.bottomNavItemActive]}
@@ -3744,8 +3934,8 @@ export default function App() {
           accessibilityLabel="Overview"
           accessibilityRole="tab"
         >
-          <WalletIcon size={18} color={activeTab === 'ALL' ? '#10b981' : mutedIconColor} />
-          <Text style={[styles.bottomNavText, { color: activeTab === 'ALL' ? '#10b981' : mutedIconColor }]}>
+          <WalletIcon size={18} color={activeTab === 'ALL' ? '#508a59' : mutedIconColor} />
+          <Text style={[styles.bottomNavText, { color: activeTab === 'ALL' ? '#508a59' : mutedIconColor }]}>
             Overview
           </Text>
         </TouchableOpacity>
@@ -3757,8 +3947,8 @@ export default function App() {
           accessibilityLabel="Daily Budget"
           accessibilityRole="tab"
         >
-          <ChartIcon size={18} color={activeTab === 'DAILY' ? '#10b981' : mutedIconColor} />
-          <Text style={[styles.bottomNavText, { color: activeTab === 'DAILY' ? '#10b981' : mutedIconColor }]}>
+          <ChartIcon size={18} color={activeTab === 'DAILY' ? '#508a59' : mutedIconColor} />
+          <Text style={[styles.bottomNavText, { color: activeTab === 'DAILY' ? '#508a59' : mutedIconColor }]}>
             Daily
           </Text>
         </TouchableOpacity>
@@ -3770,8 +3960,8 @@ export default function App() {
           accessibilityLabel="Cut-off Pay"
           accessibilityRole="tab"
         >
-          <BriefcaseIcon size={18} color={activeTab === 'SALARY' ? '#10b981' : mutedIconColor} />
-          <Text style={[styles.bottomNavText, { color: activeTab === 'SALARY' ? '#10b981' : mutedIconColor }]}>
+          <BriefcaseIcon size={18} color={activeTab === 'SALARY' ? '#508a59' : mutedIconColor} />
+          <Text style={[styles.bottomNavText, { color: activeTab === 'SALARY' ? '#508a59' : mutedIconColor }]}>
             Payroll
           </Text>
         </TouchableOpacity>
@@ -3783,8 +3973,8 @@ export default function App() {
           accessibilityLabel="Expenses"
           accessibilityRole="tab"
         >
-          <ReceiptIcon size={18} color={activeTab === 'EXPENSES' ? '#10b981' : mutedIconColor} />
-          <Text style={[styles.bottomNavText, { color: activeTab === 'EXPENSES' ? '#10b981' : mutedIconColor }]}>
+          <ReceiptIcon size={18} color={activeTab === 'EXPENSES' ? '#508a59' : mutedIconColor} />
+          <Text style={[styles.bottomNavText, { color: activeTab === 'EXPENSES' ? '#508a59' : mutedIconColor }]}>
             Expenses
           </Text>
         </TouchableOpacity>
@@ -3796,14 +3986,16 @@ export default function App() {
           accessibilityLabel="Debts and Loans"
           accessibilityRole="tab"
         >
-          <CreditCardIcon size={18} color={activeTab === 'DEBTS' ? '#10b981' : mutedIconColor} />
-          <Text style={[styles.bottomNavText, { color: activeTab === 'DEBTS' ? '#10b981' : mutedIconColor }]}>
+          <CreditCardIcon size={18} color={activeTab === 'DEBTS' ? '#508a59' : mutedIconColor} />
+          <Text style={[styles.bottomNavText, { color: activeTab === 'DEBTS' ? '#508a59' : mutedIconColor }]}>
             Debts{activeDebts.length > 0 ? ` (${activeDebts.length})` : ''}
           </Text>
         </TouchableOpacity>
       </View>
 
-    </SafeAreaView>
+    
+      )}
+</SafeAreaView>
   );
 }
 
@@ -3818,6 +4010,8 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
     gap: 16,
+    boxSizing: 'border-box',
+    overflowX: 'hidden',
   },
 
   /* Floating Action Button (FAB) */
@@ -3825,14 +4019,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 84,
     right: 20,
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    backgroundColor: '#10b981',
+    width: 52,
+    height: 52,
+    borderRadius: 18,
+    backgroundColor: '#0b0f0e',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 9980,
-    boxShadow: '0 6px 16px rgba(16, 185, 129, 0.4)',
+    boxShadow: '0 10px 24px -10px rgba(17, 24, 39, 0.45)',
   },
 
   /* Mobile Bottom Navigation Bar */
@@ -3850,14 +4044,14 @@ const styles = StyleSheet.create({
     zIndex: 9970,
   },
   bottomNavDark: {
-    backgroundColor: '#090d16',
+    backgroundColor: '#0b0f0e',
     borderTopColor: 'rgba(255, 255, 255, 0.08)',
-    boxShadow: '0 -4px 20px rgba(0, 0, 0, 0.5)',
+    boxShadow: '0 -10px 30px -10px rgba(0, 0, 0, 0.6)',
   },
   bottomNavLight: {
     backgroundColor: '#ffffff',
-    borderTopColor: '#e2e8f0',
-    boxShadow: '0 -4px 20px rgba(0, 0, 0, 0.06)',
+    borderTopColor: 'rgba(17, 24, 39, 0.06)',
+    boxShadow: '0 -10px 30px -10px rgba(17, 24, 39, 0.1)',
   },
   bottomNavItem: {
     flex: 1,
@@ -3887,7 +4081,7 @@ const styles = StyleSheet.create({
     maxWidth: '90%',
   },
   toastSuccess: {
-    backgroundColor: '#059669',
+    backgroundColor: '#43754b',
   },
   toastWarning: {
     backgroundColor: '#d97706',
@@ -3916,7 +4110,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(244, 63, 94, 0.15)',
   },
   bubblePrimary: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    backgroundColor: 'rgba(80, 138, 89, 0.15)',
   },
   confirmModalBtnRow: {
     flexDirection: 'row',
@@ -3952,8 +4146,8 @@ const styles = StyleSheet.create({
     boxShadow: '0 3px 6px rgba(244, 63, 94, 0.3)',
   },
   confirmBtnSuccess: {
-    backgroundColor: '#10b981',
-    boxShadow: '0 3px 6px rgba(16, 185, 129, 0.3)',
+    backgroundColor: '#508a59',
+    boxShadow: '0 3px 6px rgba(80, 138, 89, 0.3)',
   },
   confirmModalActionText: {
     color: '#ffffff',
@@ -3966,10 +4160,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.07)',
-    gap: 10,
+    paddingVertical: 14,
+    borderBottomWidth: 0,
+    gap: 12,
   },
   brandRow: {
     flexDirection: 'row',
@@ -3979,12 +4172,11 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   brandLogoBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.25)',
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: 'rgba(80, 138, 89, 0.12)',
+    borderWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -4003,7 +4195,7 @@ const styles = StyleSheet.create({
   mainTitleAccent: {
     fontSize: 20,
     fontWeight: '900',
-    color: '#10b981',
+    color: '#508a59',
     letterSpacing: -0.5,
   },
   mainSubtitle: {
@@ -4033,18 +4225,17 @@ const styles = StyleSheet.create({
   },
   segmentedTabBar: {
     flexDirection: 'row',
-    padding: 4,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    padding: 5,
+    borderRadius: 18,
+    borderWidth: 0,
     gap: 4,
     alignItems: 'center',
     minWidth: '100%',
   },
   segmentTab: {
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 8,
+    paddingVertical: 9,
+    paddingHorizontal: 16,
+    borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
@@ -4052,25 +4243,25 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   segmentTabActive: {
-    backgroundColor: '#10b981',
-    boxShadow: '0 2px 6px rgba(16, 185, 129, 0.2)',
+    backgroundColor: '#ffffff',
+    boxShadow: '0 6px 16px -6px rgba(17, 24, 39, 0.18)',
   },
   segmentTabText: {
     fontSize: 12,
     fontWeight: '700',
   },
   segmentTabTextActive: {
-    color: '#ffffff',
+    color: '#111827',
     fontWeight: '800',
   },
 
   /* FinTech Surface Cards */
   fintechCard: {
-    borderRadius: 16,
-    padding: 18,
-    borderWidth: 1,
-    gap: 14,
-    boxShadow: '0 4px 10px rgba(0, 0, 0, 0.08)',
+    borderRadius: 28,
+    padding: 24,
+    borderWidth: 0,
+    gap: 16,
+    boxShadow: '0 18px 40px -24px rgba(17, 24, 39, 0.22)',
   },
   cardHeaderFlex: {
     flexDirection: 'row',
@@ -4093,10 +4284,10 @@ const styles = StyleSheet.create({
     letterSpacing: -0.3,
   },
   attendanceBtn: {
-    backgroundColor: '#10b981',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
+    backgroundColor: '#508a59',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
     flexShrink: 0,
@@ -4117,9 +4308,9 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   presetPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 10,
     borderWidth: 1,
   },
   presetPillText: {
@@ -4136,9 +4327,9 @@ const styles = StyleSheet.create({
   categoryChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 10,
     borderWidth: 1,
   },
   categoryChipText: {
@@ -4166,7 +4357,7 @@ const styles = StyleSheet.create({
   amountChipText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#10b981',
+    color: '#508a59',
   },
 
   /* Alert Banners */
@@ -4212,11 +4403,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   fintechTextInput: {
-    height: 44,
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    height: 46,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    borderWidth: 1.5,
+    borderColor: 'rgba(17, 24, 39, 0.1)',
     fontSize: 14,
     fontWeight: '600',
     outlineWidth: 0,
@@ -4234,15 +4425,15 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   primaryAddBtn: {
-    backgroundColor: '#10b981',
-    height: 44,
-    borderRadius: 10,
+    backgroundColor: '#0b0f0e',
+    height: 48,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
-    marginTop: 4,
-    boxShadow: '0 3px 8px rgba(16, 185, 129, 0.2)',
-    paddingHorizontal: 16,
+    marginTop: 6,
+    boxShadow: '0 8px 20px -8px rgba(11, 15, 14, 0.4)',
+    paddingHorizontal: 20,
   },
   primaryAddBtnText: {
     color: '#ffffff',
@@ -4252,11 +4443,12 @@ const styles = StyleSheet.create({
 
   /* FinTech Hero Salary Banner */
   salaryHeroBanner: {
-    borderRadius: 14,
-    padding: 16,
-    gap: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.25)',
+    borderRadius: 22,
+    padding: 20,
+    gap: 10,
+    backgroundColor: '#508a59',
+    borderWidth: 0,
+    boxShadow: '0 14px 30px -15px rgba(80, 138, 89, 0.45)',
   },
   heroBannerHeader: {
     flexDirection: 'row',
@@ -4266,13 +4458,14 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   heroTag: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: '900',
-    color: '#10b981',
+    color: '#ffffff',
     letterSpacing: 1,
+    opacity: 0.95,
   },
   workdaysPill: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
@@ -4280,7 +4473,7 @@ const styles = StyleSheet.create({
   workdaysPillText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#10b981',
+    color: '#ffffff',
   },
   heroSalaryValue: {
     fontSize: 28,
@@ -4312,9 +4505,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   dateNavArrow: {
-    width: 44,
-    height: 44,
-    borderRadius: 10,
+    width: 46,
+    height: 46,
+    borderRadius: 12,
     borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
@@ -4322,10 +4515,10 @@ const styles = StyleSheet.create({
   },
   jumpTodayPill: {
     alignSelf: 'center',
-    backgroundColor: '#10b981',
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 99,
+    backgroundColor: '#508a59',
+    paddingHorizontal: 16,
+    paddingVertical: 7,
+    borderRadius: 999,
   },
   jumpTodayText: {
     color: '#ffffff',
@@ -4335,13 +4528,13 @@ const styles = StyleSheet.create({
 
   /* Daily Balance Hero Banner */
   dailyBalanceHero: {
-    borderRadius: 14,
-    padding: 16,
+    borderRadius: 22,
+    padding: 20,
     gap: 12,
-    boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
+    boxShadow: '0 14px 30px -15px rgba(17, 24, 39, 0.25)',
   },
   heroHealthy: {
-    backgroundColor: '#059669',
+    backgroundColor: '#43754b',
   },
   heroWarning: {
     backgroundColor: '#d97706',
@@ -4468,11 +4661,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 12,
-    borderRadius: 12,
+    padding: 14,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
-    gap: 10,
+    borderColor: 'rgba(17, 24, 39, 0.05)',
+    gap: 12,
   },
   expenseLeftCol: {
     flexDirection: 'row',
@@ -4534,7 +4727,7 @@ const styles = StyleSheet.create({
     minWidth: 120,
     height: 40,
     borderRadius: 10,
-    backgroundColor: '#10b981',
+    backgroundColor: '#508a59',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -4617,7 +4810,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 8,
   },
-  statusPillFull: { backgroundColor: 'rgba(16, 185, 129, 0.18)' },
+  statusPillFull: { backgroundColor: 'rgba(80, 138, 89, 0.18)' },
   statusPillHalf: { backgroundColor: 'rgba(245, 158, 11, 0.18)' },
   statusPillHoliday: { backgroundColor: 'rgba(168, 85, 247, 0.2)' },
   statusPillAbsent: { backgroundColor: 'rgba(244, 63, 94, 0.18)' },
@@ -4699,7 +4892,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   debtPayoffBadge: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    backgroundColor: 'rgba(80, 138, 89, 0.15)',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
@@ -4707,7 +4900,7 @@ const styles = StyleSheet.create({
   debtPayoffBadgeText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#10b981',
+    color: '#508a59',
   },
   debtOverviewFooter: {
     flexDirection: 'row',
@@ -4734,7 +4927,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   debtMiniPayBtn: {
-    backgroundColor: '#10b981',
+    backgroundColor: '#508a59',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 6,
@@ -4752,7 +4945,7 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 12,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.2)',
+    borderColor: 'rgba(80, 138, 89, 0.2)',
   },
   debtHeroMetricsRow: {
     flexDirection: 'row',
@@ -4765,18 +4958,18 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   debtFilterActive: {
-    backgroundColor: '#10b981',
+    backgroundColor: '#508a59',
   },
   debtFilterActiveText: {
     color: '#ffffff',
     fontWeight: '800',
   },
   debtCardBox: {
-    borderRadius: 14,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.07)',
-    gap: 12,
+    borderRadius: 22,
+    padding: 20,
+    borderWidth: 0,
+    boxShadow: '0 10px 24px -14px rgba(17, 24, 39, 0.15)',
+    gap: 14,
   },
   debtCardHeader: {
     flexDirection: 'row',
@@ -4822,7 +5015,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(245, 158, 11, 0.15)',
   },
   debtPillSettled: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    backgroundColor: 'rgba(80, 138, 89, 0.15)',
   },
   debtStatusPillText: {
     fontSize: 11,
@@ -4902,7 +5095,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    backgroundColor: 'rgba(80, 138, 89, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -4933,14 +5126,14 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 5,
     borderWidth: 1.5,
-    borderColor: '#10b981',
+    borderColor: '#508a59',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'transparent',
     flexShrink: 0,
   },
   checkboxBoxChecked: {
-    backgroundColor: '#10b981',
+    backgroundColor: '#508a59',
   },
   checkboxLabel: {
     fontSize: 13,
@@ -4986,29 +5179,29 @@ const styles = StyleSheet.create({
     color: '#f43f5e',
   },
   textSuccess: {
-    color: '#10b981',
+    color: '#508a59',
   }
 });
 
-// Curated Minimalist FinTech Palette
+// Tarsi Cloud Inspired Minimalist Organic FinTech Palette
 const darkTheme = {
-  container: { backgroundColor: '#090d16' },
-  card: { backgroundColor: '#101726', borderColor: 'rgba(255, 255, 255, 0.08)' },
-  inputBg: { backgroundColor: '#0c121e', borderColor: 'rgba(255, 255, 255, 0.07)' },
-  btnBg: { backgroundColor: '#0c121e', borderColor: 'rgba(255, 255, 255, 0.08)' },
-  segmentBg: { backgroundColor: '#101726' },
-  heroSalaryBg: { backgroundColor: '#0c1626' },
-  text: { color: '#f8fafc' },
-  subtext: { color: '#94a3b8' },
+  container: { backgroundColor: '#0b0f0e' },
+  card: { backgroundColor: '#141a18', borderColor: 'rgba(255, 255, 255, 0.08)' },
+  inputBg: { backgroundColor: '#19221f', borderColor: 'rgba(255, 255, 255, 0.1)' },
+  btnBg: { backgroundColor: '#19221f', borderColor: 'rgba(255, 255, 255, 0.09)' },
+  segmentBg: { backgroundColor: '#141a18' },
+  heroSalaryBg: { backgroundColor: '#508a59' },
+  text: { color: '#f9fafb' },
+  subtext: { color: '#9ca3af' },
 };
 
 const lightTheme = {
-  container: { backgroundColor: '#f8fafc' },
-  card: { backgroundColor: '#ffffff', borderColor: '#e2e8f0' },
-  inputBg: { backgroundColor: '#f1f5f9', borderColor: '#e2e8f0' },
-  btnBg: { backgroundColor: '#ffffff', borderColor: '#e2e8f0' },
-  segmentBg: { backgroundColor: '#f1f5f9' },
-  heroSalaryBg: { backgroundColor: '#ecfdf5' },
-  text: { color: '#0f172a' },
-  subtext: { color: '#64748b' },
+  container: { backgroundColor: '#f8faf9' },
+  card: { backgroundColor: '#ffffff', borderColor: 'transparent' },
+  inputBg: { backgroundColor: '#ffffff', borderColor: 'rgba(17, 24, 39, 0.1)' },
+  btnBg: { backgroundColor: '#ffffff', borderColor: 'rgba(17, 24, 39, 0.08)' },
+  segmentBg: { backgroundColor: 'rgba(17, 24, 39, 0.05)' },
+  heroSalaryBg: { backgroundColor: '#508a59' },
+  text: { color: '#111827' },
+  subtext: { color: '#6b7280' },
 };
