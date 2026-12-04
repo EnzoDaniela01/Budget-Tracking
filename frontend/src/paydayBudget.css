@@ -1,0 +1,288 @@
+.payday-ui {
+  --payday-surface: var(--card);
+  --payday-control: var(--card);
+  --payday-tint: var(--bg);
+  --payday-text: var(--text);
+  --payday-muted: var(--text-secondary);
+  --payday-border: #dce4df;
+  --payday-danger: #a32137;
+  --payday-paid: #285c32;
+  color: var(--payday-text);
+}
+
+.payday-ui[data-dark="true"] {
+  color-scheme: dark;
+  --payday-surface: #141a18;
+  --payday-control: #19221f;
+  --payday-tint: #19221f;
+  --payday-text: #f9fafb;
+  --payday-muted: #a9b3ab;
+  --payday-border: #35443c;
+  --payday-danger: #ff9baa;
+  --payday-paid: #a3dda9;
+}
+
+.payday-budget {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  margin-bottom: 18px;
+  padding: clamp(14px, 3vw, 26px);
+  border: 1px solid var(--payday-border);
+  border-radius: var(--radius-card);
+  background: var(--payday-surface);
+  box-shadow: var(--shadow-card);
+  font-size: 14px;
+}
+
+.payday-budget > section {
+  min-width: 0;
+}
+
+.payday-ui h2,
+.payday-ui h3,
+.payday-ui p {
+  margin: 0;
+}
+
+.payday-ui h2,
+.payday-ui h3 {
+  line-height: 1.35;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.payday-budget h2,
+.payday-dialog h2 {
+  font-size: 20px;
+}
+
+.payday-budget h3 {
+  font-size: 16px;
+}
+
+.payday-heading,
+.payday-picker,
+.payday-row-actions,
+.payday-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.payday-heading {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.payday-picker {
+  align-items: flex-end;
+}
+
+.payday-picker .payday-field {
+  width: min(100%, 280px);
+}
+
+.payday-ui button,
+.payday-ui input,
+.payday-ui select,
+.payday-ui textarea {
+  min-height: 44px;
+  border: 1px solid var(--payday-border);
+  border-radius: var(--radius-input);
+  padding: 8px 12px;
+  background: var(--payday-control);
+  color: var(--payday-text);
+  font: inherit;
+}
+
+.payday-ui button {
+  cursor: pointer;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.payday-ui button:hover {
+  border-color: var(--primary);
+}
+
+.payday-ui button:focus-visible,
+.payday-ui input:focus-visible,
+.payday-ui select:focus-visible,
+.payday-ui textarea:focus-visible,
+.payday-table-scroll:focus-visible {
+  outline: 2px solid var(--primary) !important;
+  outline-offset: 2px;
+}
+
+.payday-ui button.payday-primary {
+  border-color: transparent;
+  background: var(--primary-hover);
+  color: white;
+}
+
+.payday-ui button.payday-primary:hover {
+  background: #35623d;
+}
+
+.payday-ui .payday-danger,
+.payday-ui .payday-negative,
+.payday-ui .payday-error {
+  color: var(--payday-danger);
+}
+
+.payday-ui button.payday-danger-solid {
+  border-color: transparent;
+  background: #a32137;
+  color: white;
+}
+
+.payday-ui label,
+.payday-field {
+  display: grid;
+  gap: 5px;
+  font-weight: 800;
+}
+
+.payday-ui label :is(input, select, textarea),
+.payday-field select {
+  width: 100%;
+  min-width: 0;
+}
+
+.payday-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 10px 0 0;
+  gap: 1px;
+  border: 1px solid var(--payday-border);
+  border-radius: var(--radius-input);
+  background: var(--payday-border);
+  overflow: hidden;
+}
+
+.payday-summary > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 12px 14px;
+  background: var(--payday-tint);
+}
+
+.payday-summary dt {
+  font-weight: 700;
+}
+
+.payday-summary dd {
+  margin: 0 0 0 auto;
+  font-size: 16px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.payday-table-scroll {
+  margin-top: 10px;
+  overflow-x: auto;
+  border: 1px solid var(--payday-border);
+  border-radius: var(--radius-input);
+}
+
+.payday-payables {
+  container-type: inline-size;
+}
+
+.payday-ui .payday-scroll-hint {
+  display: none;
+  margin-top: 8px;
+  color: var(--payday-muted);
+  font-size: 13px;
+}
+
+@container (max-width: 740px) {
+  .payday-ui .payday-scroll-hint {
+    display: block;
+  }
+}
+
+.payday-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.payday-table th,
+.payday-table td {
+  padding: 10px 14px;
+  vertical-align: middle;
+}
+
+.payday-table thead th {
+  background: var(--payday-tint);
+}
+
+.payday-table tbody tr {
+  border-top: 1px solid var(--payday-border);
+}
+
+.payday-table :is(th:first-child, td:nth-child(4), th:nth-child(4)) {
+  width: 32%;
+  min-width: 170px;
+  overflow-wrap: anywhere;
+}
+
+.payday-table td:nth-child(4) {
+  white-space: pre-wrap;
+}
+
+.payday-table .payday-amount {
+  min-width: 106px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.payday-ui .payday-status {
+  min-width: 105px;
+  font-weight: 800;
+}
+
+.payday-status[data-status="Paid"] {
+  background: var(--primary-soft);
+  color: var(--payday-paid);
+}
+
+.payday-status option {
+  background: var(--payday-control);
+  color: var(--payday-text);
+}
+
+.payday-row-actions {
+  flex-wrap: nowrap;
+}
+
+.payday-ui .payday-empty {
+  margin-top: 10px;
+  border: 1px dashed var(--payday-border);
+  border-radius: var(--radius-input);
+  padding: 16px;
+  color: var(--payday-muted);
+}
+
+.payday-dialog form {
+  display: grid;
+  gap: 14px;
+}
+
+.payday-dialog-actions {
+  justify-content: flex-end;
+}
+
+@media (max-width: 600px) {
+  .payday-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

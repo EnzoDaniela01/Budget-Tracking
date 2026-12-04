@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
+import PaydayBudget from './PaydayBudget';
+import { isPaydayBudget } from './paydayBudgetData';
 import {
   View,
   Text,
@@ -323,6 +325,7 @@ export default function App() {
   const defaultCutoff = getDefaultCutoffRange();
   const [dailySalaries, setDailySalaries] = useState({});
   const [expenses, setExpenses] = useState([]);
+  const [paydayBudget, setPaydayBudget] = useState({ cutoffs: [], selectedId: null });
   const [activeTab, setActiveTab] = useState('ALL');
   const [toast, setToast] = useState(null);
   const toastTimeoutRef = useRef(null);
@@ -421,6 +424,9 @@ export default function App() {
         if (Array.isArray(parsed.expenses)) {
           setExpenses(parsed.expenses);
         }
+        if (isPaydayBudget(parsed.paydayBudget)) {
+          setPaydayBudget(parsed.paydayBudget);
+        }
         if (Array.isArray(parsed.debts)) {
           setDebts(parsed.debts);
         }
@@ -462,11 +468,22 @@ export default function App() {
         pendingPayout,
         pendingPayoutNote,
         debts,
+        paydayBudget,
         ...extra
       }));
+      return true;
     } catch (e) {
       console.error(e);
+      return false;
     }
+  };
+
+  const savePaydayBudget = (nextBudget) => {
+    if (!saveData(dailySalaries, expenses, isDark, attendanceMap, { paydayBudget: nextBudget })) {
+      return false;
+    }
+    setPaydayBudget(nextBudget);
+    return true;
   };
 
   const toggleExpandDebt = (id) => {
@@ -1013,6 +1030,7 @@ export default function App() {
       expenses,
       debts,
       attendanceMap,
+      paydayBudget,
       tardyMap,
       monthlySalary,
       defaultDailyIncome,
@@ -1048,10 +1066,15 @@ export default function App() {
           showToast('Invalid backup file format', 'error');
           return;
         }
+        if (imported.paydayBudget !== undefined && !isPaydayBudget(imported.paydayBudget)) {
+          showToast('Invalid payday cutoff data in backup', 'error');
+          return;
+        }
 
         if (imported.dailySalaries) setDailySalaries(imported.dailySalaries);
         if (Array.isArray(imported.expenses)) setExpenses(imported.expenses);
         if (Array.isArray(imported.debts)) setDebts(imported.debts);
+        if (imported.paydayBudget) setPaydayBudget(imported.paydayBudget);
         if (imported.attendanceMap) setAttendanceMap(imported.attendanceMap);
         if (imported.tardyMap) setTardyMap(imported.tardyMap);
         if (imported.monthlySalary) setMonthlySalary(imported.monthlySalary);
@@ -1077,7 +1100,8 @@ export default function App() {
             cutoffEnd: imported.cutoffEnd || cutoffEnd,
             pendingPayout: imported.pendingPayout || pendingPayout,
             pendingPayoutNote: imported.pendingPayoutNote || pendingPayoutNote,
-            debts: imported.debts || []
+            debts: imported.debts || [],
+            paydayBudget: imported.paydayBudget ?? paydayBudget
           }
         );
 
@@ -1615,6 +1639,16 @@ export default function App() {
               </Text>
             </TouchableOpacity>
           </ScrollView>
+        )}
+
+        {activeTab === 'ALL' && (
+          <PaydayBudget
+            budget={paydayBudget}
+            onSave={savePaydayBudget}
+            formatPeso={formatPeso}
+            today={getTodayString()}
+            isDark={isDark}
+          />
         )}
 
         {/* Responsive Grid Layout */}
